@@ -6,7 +6,7 @@ class UserSettings {
   final int avatarColorValue;
   final int notificationHour;
   final int notificationMinute;
-  final String themeMode; // 'light' (Crema), 'dark' (Pizarra), 'sage' (Bosque Salvia)
+  final String themeMode; // 'light' (Hueso), 'dark' (Obsidiana), 'nordic' (Noche Salvia)
   final bool isFirstTime; // Onboarding guard
   final List<String> vacationDates; // Fechas en formato YYYY-MM-DD donde las rachas se congelan
   final bool notificationsEnabled; // Toggle global de notificaciones

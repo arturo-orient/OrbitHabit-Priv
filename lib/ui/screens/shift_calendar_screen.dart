@@ -457,34 +457,48 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
     BuildContext context,
     String dateIso,
     int day,
-    bool isDark,
-  ) async {
+    bool isDark, {
+    ScheduleBlock? existingBlock,
+  }) async {
     HapticFeedback.selectionClick();
     final habits = ref.read(habitsProvider);
     final blocks = ref.read(scheduleProvider);
     final monthName = _monthNames[_selectedMonth.month - 1];
 
-    // Buscar hábito de trabajo principal o bloque laboral para heredar color y meta mensual
+    // Buscar bloque laboral o hábito de trabajo principal para heredar color y meta mensual
+    final workBlock = blocks.cast<ScheduleBlock?>().firstWhere(
+          (b) => b != null && b.hasMonthlyHourTarget,
+          orElse: () => null,
+        );
     final workHabit = habits.cast<Habit?>().firstWhere(
           (h) =>
               h != null &&
-              (h.name.toLowerCase().contains('trabaj') ||
+              ((workBlock?.habitId != null && h.id == workBlock!.habitId) ||
+                  h.name.toLowerCase().contains('trabaj') ||
                   h.name.toLowerCase().contains('turno')),
-          orElse: () => null,
-        );
-    final workBlock = blocks.cast<ScheduleBlock?>().firstWhere(
-          (b) => b != null && b.hasMonthlyHourTarget,
           orElse: () => null,
         );
     final defaultColor = workHabit?.color ??
         workBlock?.color ??
         const Color(0xFFFBBF24);
 
-    final titleController = TextEditingController(text: 'Turno Especial');
-    TimeOfDay startTime = const TimeOfDay(hour: 9, minute: 0);
-    TimeOfDay endTime = const TimeOfDay(hour: 14, minute: 0);
-    Color selectedColor = defaultColor;
-    bool countTowardsMonthlyWork = true;
+    final titleController = TextEditingController(
+      text: existingBlock?.title ?? 'Turno Especial',
+    );
+    TimeOfDay startTime = existingBlock != null
+        ? TimeOfDay(
+            hour: existingBlock.startHour,
+            minute: existingBlock.startMinute,
+          )
+        : const TimeOfDay(hour: 9, minute: 0);
+    TimeOfDay endTime = existingBlock != null
+        ? TimeOfDay(
+            hour: existingBlock.endHour,
+            minute: existingBlock.endMinute,
+          )
+        : const TimeOfDay(hour: 14, minute: 0);
+    Color selectedColor = existingBlock?.color ?? defaultColor;
+    bool countTowardsMonthlyWork = existingBlock?.hasMonthlyHourTarget ?? true;
 
     const paletteColors = <Color>[
       Color(0xFFFBBF24),
@@ -548,7 +562,9 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
                               ),
                               const SizedBox(height: 3),
                               Text(
-                                'Horario específico para este día',
+                                existingBlock != null
+                                    ? 'Editar horario puntual'
+                                    : 'Horario específico para este día',
                                 style: AppTheme.displayStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -949,39 +965,60 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
                                     ? 'Turno Especial'
                                     : rawTitle;
                                 final linkedHabitId = countTowardsMonthlyWork
-                                    ? (workHabit?.id ?? workBlock?.habitId)
+                                    ? (existingBlock?.habitId ??
+                                        workHabit?.id ??
+                                        workBlock?.habitId)
                                     : null;
                                 final targetHours =
-                                    workBlock?.monthlyTargetHours ?? 120;
-                                Navigator.pop(
-                                  dialogCtx,
-                                  ScheduleBlock(
-                                    id: 'oneoff_${DateTime.now().millisecondsSinceEpoch}',
-                                    title: finalTitle,
-                                    startHour: startTime.hour,
-                                    startMinute: startTime.minute,
-                                    endHour: endTime.hour,
-                                    endMinute: endTime.minute,
-                                    colorValue: selectedColor.toARGB32(),
-                                    habitId: linkedHabitId,
-                                    daysOfWeek: const [],
-                                    hasMonthlyHourTarget:
-                                        countTowardsMonthlyWork,
-                                    monthlyTargetHours: targetHours,
-                                    assignedDates: [dateIso],
-                                    completedDates: const [],
-                                    isOneOffDayBlock: true,
-                                  ),
-                                );
+                                    existingBlock?.monthlyTargetHours ??
+                                        workBlock?.monthlyTargetHours ??
+                                        120;
+                                final resultBlock = existingBlock != null
+                                    ? existingBlock.copyWith(
+                                        title: finalTitle,
+                                        startHour: startTime.hour,
+                                        startMinute: startTime.minute,
+                                        endHour: endTime.hour,
+                                        endMinute: endTime.minute,
+                                        colorValue: selectedColor.toARGB32(),
+                                        habitId: linkedHabitId,
+                                        clearHabitId: !countTowardsMonthlyWork,
+                                        hasMonthlyHourTarget:
+                                            countTowardsMonthlyWork,
+                                        monthlyTargetHours: targetHours,
+                                        isOneOffDayBlock: true,
+                                      )
+                                    : ScheduleBlock(
+                                        id: 'oneoff_${DateTime.now().millisecondsSinceEpoch}',
+                                        title: finalTitle,
+                                        startHour: startTime.hour,
+                                        startMinute: startTime.minute,
+                                        endHour: endTime.hour,
+                                        endMinute: endTime.minute,
+                                        colorValue: selectedColor.toARGB32(),
+                                        habitId: linkedHabitId,
+                                        daysOfWeek: const [],
+                                        hasMonthlyHourTarget:
+                                            countTowardsMonthlyWork,
+                                        monthlyTargetHours: targetHours,
+                                        assignedDates: [dateIso],
+                                        completedDates: const [],
+                                        isOneOffDayBlock: true,
+                                      );
+                                Navigator.pop(dialogCtx, resultBlock);
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: selectedColor,
                                 foregroundColor: const Color(0xFF0A0A0A),
                                 elevation: 0,
                               ),
-                              child: const Text(
-                                'Guardar día',
-                                style: TextStyle(fontWeight: FontWeight.w800),
+                              child: Text(
+                                existingBlock != null
+                                    ? 'Guardar cambios'
+                                    : 'Guardar día',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ),
                           ),
@@ -1000,7 +1037,11 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
     titleController.dispose();
     if (created != null && mounted) {
       HapticFeedback.mediumImpact();
-      await ref.read(scheduleProvider.notifier).addBlock(created);
+      if (existingBlock != null) {
+        await ref.read(scheduleProvider.notifier).updateBlock(created);
+      } else {
+        await ref.read(scheduleProvider.notifier).addBlock(created);
+      }
     }
   }
 
@@ -1311,72 +1352,102 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
                                         ),
                                         const SizedBox(width: 12),
                                         Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Row(
-                                                children: [
-                                                  Flexible(
-                                                    child: Text(
-                                                      s.title,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style:
-                                                          AppTheme.displayStyle(
-                                                        fontSize: 14,
-                                                        fontWeight:
-                                                            FontWeight.w700,
+                                          child: GestureDetector(
+                                            behavior: HitTestBehavior.opaque,
+                                            onTap: s.isOneOffDayBlock
+                                                ? () =>
+                                                    _showOneOffScheduleDialog(
+                                                      context,
+                                                      dateIso,
+                                                      day,
+                                                      isDark,
+                                                      existingBlock: s,
+                                                    )
+                                                : null,
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  s.title,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: AppTheme.displayStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: isDark
+                                                        ? AppTheme
+                                                            .obsidianTextPrimary
+                                                        : AppTheme
+                                                            .boneTextPrimary,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Wrap(
+                                                  spacing: 6,
+                                                  runSpacing: 4,
+                                                  crossAxisAlignment:
+                                                      WrapCrossAlignment.center,
+                                                  children: [
+                                                    Text(
+                                                      '${s.formattedTimeRange} · ${s.formattedDuration}',
+                                                      style: AppTheme.monoStyle(
+                                                        fontSize: 11,
                                                         color: isDark
                                                             ? AppTheme
-                                                                .obsidianTextPrimary
+                                                                .obsidianTextSecondary
                                                             : AppTheme
-                                                                .boneTextPrimary,
+                                                                .boneTextSecondary,
                                                       ),
                                                     ),
-                                                  ),
-                                                  if (s.isOneOffDayBlock) ...[
-                                                    const SizedBox(width: 6),
-                                                    Container(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                        horizontal: 5,
-                                                        vertical: 1.5,
-                                                      ),
-                                                      decoration: BoxDecoration(
-                                                        color: shiftColor
-                                                            .withValues(
-                                                                alpha: 0.18),
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(4),
-                                                      ),
-                                                      child: Text(
-                                                        'PUNTUAL',
-                                                        style:
-                                                            AppTheme.monoStyle(
-                                                          fontSize: 8.5,
-                                                          fontWeight:
-                                                              FontWeight.w800,
-                                                          color: shiftColor,
+                                                    if (s.isOneOffDayBlock)
+                                                      Container(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .symmetric(
+                                                          horizontal: 5,
+                                                          vertical: 1.5,
+                                                        ),
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: shiftColor
+                                                              .withValues(
+                                                                  alpha: 0.16),
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(4),
+                                                        ),
+                                                        child: Row(
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
+                                                          children: [
+                                                            Text(
+                                                              'PUNTUAL · EDITAR',
+                                                              style: AppTheme
+                                                                  .monoStyle(
+                                                                fontSize: 8.5,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w800,
+                                                                color:
+                                                                    shiftColor,
+                                                              ),
+                                                            ),
+                                                            const SizedBox(
+                                                                width: 3),
+                                                            Icon(
+                                                              Icons
+                                                                  .edit_outlined,
+                                                              size: 9.5,
+                                                              color: shiftColor,
+                                                            ),
+                                                          ],
                                                         ),
                                                       ),
-                                                    ),
                                                   ],
-                                                ],
-                                              ),
-                                              Text(
-                                                '${s.formattedTimeRange} · ${s.formattedDuration}',
-                                                style: AppTheme.monoStyle(
-                                                  fontSize: 11,
-                                                  color: isDark
-                                                      ? AppTheme
-                                                          .obsidianTextSecondary
-                                                      : AppTheme
-                                                          .boneTextSecondary,
                                                 ),
-                                              ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
                                         ),
                                         GestureDetector(
@@ -1587,10 +1658,10 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
     int daysInMonth,
   ) {
     final gridWidth = constraints.maxWidth;
-    const crossSpacing = 6.0;
-    const mainSpacing = 6.0;
+    const crossSpacing = 4.0;
+    const mainSpacing = 5.0;
     final colWidth = (gridWidth - (6 * crossSpacing)) / 7.0;
-    final cellHeight = colWidth / 0.95;
+    final cellHeight = colWidth / 0.78;
 
     final dx = localPosition.dx;
     final dy = localPosition.dy;
@@ -1739,9 +1810,9 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
+            constraints: const BoxConstraints(maxWidth: 680),
             child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               children: [
                 if (widget.isTourMode)
                   _buildTourGuideCard(isDark),
@@ -2022,7 +2093,7 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
                   sectionKey: _tourGridKey,
                   isDark: isDark,
                   child: Container(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
                     decoration: AppTheme.bentoCard(
                       isLight: !isDark,
                       borderRadius: AppTheme.radiusMd,
@@ -2070,9 +2141,9 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
                         itemCount: (firstDayWeekday - 1) + daysInMonth,
                         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 7,
-                          mainAxisSpacing: 6,
-                          crossAxisSpacing: 6,
-                          childAspectRatio: 0.95,
+                          mainAxisSpacing: 5.0,
+                          crossAxisSpacing: 4.0,
+                          childAspectRatio: 0.78,
                         ),
                         itemBuilder: (context, index) {
                           if (index < firstDayWeekday - 1) {
@@ -2474,7 +2545,7 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
                           onPressed: () => Navigator.of(context).pop(),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: isDark
-                                ? AppTheme.accentPhosphor
+                                ? AppTheme.dynamicAccent(isDark)
                                 : AppTheme.boneTextPrimary,
                             foregroundColor: isDark ? Colors.black : Colors.white,
                             elevation: 0,

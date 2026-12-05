@@ -426,7 +426,7 @@ class WorkShiftGroup {
     // (evitando contar dos veces fechas históricas clonadas en turnos secundarios)
     for (final d in s.completedDates) {
       if (d.startsWith(prefix)) {
-        if (isPrimaryShift || !primaryDates.contains(d)) {
+        if (isPrimaryShift || s.isOneOffDayBlock || !primaryDates.contains(d)) {
           dates.add(d);
         }
       }

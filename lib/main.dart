@@ -46,15 +46,19 @@ class OrbitHabitApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
-    
+    AppTheme.activeThemeMode = settings.themeMode;
+
     ThemeMode appThemeMode = ThemeMode.system;
     ThemeData lightTheme = _buildLightTheme();
-    ThemeData darkTheme = _buildDarkTheme(); // Pizarra
+    ThemeData darkTheme = _buildDarkTheme(); // Obsidiana
 
     if (settings.themeMode == 'light') {
       appThemeMode = ThemeMode.light;
     } else if (settings.themeMode == 'dark') {
       appThemeMode = ThemeMode.dark;
+    } else if (settings.themeMode == 'nordic') {
+      appThemeMode = ThemeMode.dark;
+      darkTheme = _buildNordicDarkTheme();
     } else if (settings.themeMode == 'oled') {
       appThemeMode = ThemeMode.dark;
       darkTheme = _buildOledTheme();
@@ -101,6 +105,10 @@ class OrbitHabitApp extends ConsumerWidget {
 
   ThemeData _buildDarkTheme() {
     return AppTheme.buildDarkTheme();
+  }
+
+  ThemeData _buildNordicDarkTheme() {
+    return AppTheme.buildNordicDarkTheme();
   }
 
   ThemeData _buildSageTheme() {

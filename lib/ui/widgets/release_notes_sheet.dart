@@ -55,6 +55,14 @@ class _ReleaseNotesSheetState extends ConsumerState<ReleaseNotesSheet> {
 
   static const List<ReleaseHighlightItem> _highlights = [
     ReleaseHighlightItem(
+      icon: Icons.palette_outlined,
+      accentColor: Color(0xFF8AB8AA),
+      badge: 'DISEÑO // TEMA',
+      title: 'Nuevo Tema Oscuro Armonioso: Noche Salvia',
+      description:
+          'Oscuro pizarra suave (#0C0E10) con acento salvia nórdico (#8AB8AA) sin neones estridentes, disponible en Ajustes junto a Obsidiana y Hueso.',
+    ),
+    ReleaseHighlightItem(
       icon: Icons.notifications_active_rounded,
       accentColor: Color(0xFF84A59D),
       badge: 'RECORDATORIOS 24H',

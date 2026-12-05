@@ -85,6 +85,29 @@ class ScheduleNotifier extends Notifier<List<ScheduleBlock>> {
     return false;
   }
 
+  /// Determina si un [ScheduleBlock] concreto está completado en [dateIso].
+  /// Si existen varios bloques vinculados al mismo hábito en el mismo día,
+  /// solo se marca como completado el bloque que tenga [dateIso] en su propia lista
+  /// `completedDates`, evitando que al marcar un horario se iluminen todos los del día.
+  static bool isBlockCompletedOnDate(
+    ScheduleBlock block,
+    String dateIso,
+    List<ScheduleBlock> allBlocks,
+    Habit? linkedHabit,
+  ) {
+    if (block.completedDates.contains(dateIso)) return true;
+    if (linkedHabit == null || !linkedHabit.completedDates.contains(dateIso)) {
+      return false;
+    }
+    final siblingCompleted = allBlocks.any(
+      (other) =>
+          other.id != block.id &&
+          blockLinksToHabit(other, linkedHabit, linkedHabit.id) &&
+          other.completedDates.contains(dateIso),
+    );
+    return !siblingCompleted;
+  }
+
   bool _blockMatchesHabit(ScheduleBlock b, Habit? habit, String habitId) =>
       blockLinksToHabit(b, habit, habitId);
 
@@ -319,7 +342,7 @@ class ScheduleNotifier extends Notifier<List<ScheduleBlock>> {
   Future<void> deduplicateClonedShiftDates() async {
     final byHabit = <String, List<ScheduleBlock>>{};
     for (final b in state) {
-      if (b.habitId != null && b.habitId!.isNotEmpty) {
+      if (!b.isOneOffDayBlock && b.habitId != null && b.habitId!.isNotEmpty) {
         byHabit.putIfAbsent(b.habitId!, () => []).add(b);
       }
     }

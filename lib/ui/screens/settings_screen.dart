@@ -659,7 +659,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                         height: 64,
                         decoration: BoxDecoration(
                           color: isDark
-                              ? AppTheme.accentPhosphor.withValues(alpha: 0.12)
+                              ? AppTheme.dynamicAccent(isDark).withValues(alpha: 0.12)
                               : AppTheme.accentCobalt.withValues(alpha: 0.10),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
@@ -737,8 +737,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                       child: _buildThemeOption(
                         id: 'dark',
                         label: 'Obsidiana',
-                        subtitle: 'Fondo oscuro',
+                        subtitle: 'Oscuro neón',
                         bgColor: const Color(0xFF09090B),
+                        accentDot: AppTheme.accentPhosphor,
                         isSelected: _themeMode == 'dark',
                         isDark: isDark,
                         onTap: () {
@@ -747,13 +748,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                         },
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildThemeOption(
+                        id: 'nordic',
+                        label: 'Noche Salvia',
+                        subtitle: 'Oscuro suave',
+                        bgColor: AppTheme.nordicCanvas,
+                        accentDot: AppTheme.accentNordicSage,
+                        isSelected: _themeMode == 'nordic',
+                        isDark: isDark,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _themeMode = 'nordic');
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: _buildThemeOption(
                         id: 'light',
                         label: 'Hueso',
                         subtitle: 'Fondo claro',
                         bgColor: const Color(0xFFF7F7F8),
+                        accentDot: AppTheme.accentCobalt,
                         isSelected: _themeMode == 'light',
                         isDark: isDark,
                         onTap: () {
@@ -1411,7 +1429,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                   child: ElevatedButton(
                     onPressed: _saveSettings,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: isDark ? AppTheme.accentPhosphor : AppTheme.boneTextPrimary,
+                      backgroundColor: isDark ? AppTheme.dynamicAccent(isDark) : AppTheme.boneTextPrimary,
                       foregroundColor: isDark ? Colors.black : Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -1464,6 +1482,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     required String label,
     required String subtitle,
     required Color bgColor,
+    required Color accentDot,
     required bool isSelected,
     required bool isDark,
     required VoidCallback onTap,
@@ -1473,10 +1492,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isDark ? AppTheme.obsidianSurface : AppTheme.boneSurface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isSelected ? accent : (isDark ? AppTheme.obsidianBorder : AppTheme.boneBorder),
             width: isSelected ? 1.8 : 1.0,
@@ -1497,36 +1516,54 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color: bgColor,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: isDark ? Colors.white24 : AppTheme.boneBorder,
-                      width: 1.5,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        color: bgColor,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: isDark ? Colors.white24 : AppTheme.boneBorder,
+                          width: 1.5,
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 4),
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: accentDot,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ],
                 ),
                 if (isSelected)
-                  Icon(Icons.check_circle_rounded, size: 18, color: accent),
+                  Icon(Icons.check_circle_rounded, size: 16, color: accent),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTheme.displayStyle(
-                fontSize: 13,
+                fontSize: 12.5,
                 fontWeight: FontWeight.w700,
                 color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
               ),
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 2),
             Text(
               subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTheme.bodyStyle(
-                fontSize: 11,
+                fontSize: 10.5,
                 color: isDark ? AppTheme.obsidianTextMuted : AppTheme.boneTextMuted,
               ),
             ),

@@ -22,6 +22,7 @@ class ScheduleBlockCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final habits = ref.watch(habitsProvider);
+    final allBlocks = ref.watch(scheduleProvider);
     final now = DateTime.now();
     final isActive = block.isActiveAt(now);
 
@@ -40,8 +41,12 @@ class ScheduleBlockCard extends ConsumerWidget {
 
     final cardColor = linkedHabit?.color ?? block.color;
     final todayIso = now.toIso8601String().split('T').first;
-    final isHabitDone = (linkedHabit?.completedDates.contains(todayIso) ?? false) ||
-        block.completedDates.contains(todayIso);
+    final isHabitDone = ScheduleNotifier.isBlockCompletedOnDate(
+      block,
+      todayIso,
+      allBlocks,
+      linkedHabit,
+    );
 
     final theme = Theme.of(context);
     final textColor = theme.textTheme.bodyLarge?.color;

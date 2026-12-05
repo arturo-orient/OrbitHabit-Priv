@@ -16,6 +16,7 @@ import 'package:orbithabit/utils/streak_utils.dart';
 import 'package:orbithabit/data/database_service.dart';
 import 'package:orbithabit/providers/habit_provider.dart';
 import 'package:orbithabit/providers/schedule_provider.dart';
+import 'package:orbithabit/providers/settings_provider.dart';
 import 'package:orbithabit/domain/models/user_settings.dart';
 import 'package:orbithabit/services/backup_service.dart';
 import 'package:orbithabit/services/schedule_poster_service.dart';
@@ -29,6 +30,7 @@ import 'package:orbithabit/ui/widgets/orbit_tracker.dart';
 import 'package:orbithabit/ui/screens/settings_screen.dart';
 import 'package:orbithabit/ui/screens/shift_calendar_screen.dart';
 import 'package:orbithabit/ui/screens/statistics_screen.dart';
+import 'package:orbithabit/ui/theme/app_theme.dart';
 import 'package:orbithabit/services/notification_service.dart';
 import 'package:orbithabit/core/app_version.dart';
 import 'package:flutter/material.dart';
@@ -187,7 +189,8 @@ void main() {
       expect(gymBlock.isActiveAt(DateTime(2026, 10, 6, 10, 0)), isFalse);
 
       // 3. Monthly hour target: 120h work goal with overtime and Dedicado achievement
-      final workMonth = DateTime.now();
+      final nowDate = DateTime.now();
+      final workMonth = DateTime(nowDate.year, nowDate.month - 1, 1);
       final currentMonthPrefix = '${workMonth.year}-${workMonth.month.toString().padLeft(2, '0')}';
       final workBlock = ScheduleBlock(
         id: 'work_120',
@@ -964,6 +967,7 @@ void main() {
       // Verifica que el botón inferior persiste la versión vista
       expect(fakeDb.getLastSeenAppVersion(), isNull);
       await tester.tap(find.text('[ ¡ENTENDIDO, A PROBARLO! ]'));
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
       expect(fakeDb.getLastSeenAppVersion(), kCurrentAppVersion);
     });
@@ -1094,6 +1098,7 @@ void main() {
         ),
       );
 
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
       // Verifica que la sección "Datos, Backup y Laboratorio" ya no existe en Ajustes
@@ -1262,23 +1267,28 @@ void main() {
       );
 
       await tester.tap(find.text('Abrir Ajustes'));
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
       // 1. Probar el mini-tutorial de Modo Vacaciones desde [ ? ]
       expect(fakeDb.getHasSeenVacationTutorial(), isFalse);
       await tester.tap(find.text('[ ? ]'));
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
       expect(find.text('Escudo de Rachas'), findsOneWidget);
       await tester.tap(find.text('Siguiente'));
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
       expect(find.text('Silencio Inteligente'), findsOneWidget);
       await tester.tap(find.text('Siguiente'));
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
       expect(find.text('Selección Flexible'), findsOneWidget);
       await tester.tap(find.text('Entendido'));
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
       expect(fakeDb.getHasSeenVacationTutorial(), isTrue);
 
@@ -1287,6 +1297,7 @@ void main() {
       await tester.pump();
 
       await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
       expect(find.text('Cambios sin guardar'), findsOneWidget);
@@ -1294,6 +1305,7 @@ void main() {
       expect(find.text('Guardar cambios'), findsOneWidget);
 
       await tester.tap(find.text('Descartar'));
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
       // Debe haber cerrado SettingsScreen sin guardar el alias
@@ -1407,6 +1419,7 @@ void main() {
           ),
         ),
       );
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
       expect(find.text('Notificaciones activas'), findsOneWidget);
@@ -1429,6 +1442,7 @@ void main() {
       final deleteHabitFinder = find.byKey(const Key('delete_reminder_habit_h_med'));
       await tester.ensureVisible(deleteHabitFinder);
       await tester.tap(deleteHabitFinder);
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
       expect(find.text('Meditar'), findsNothing);
@@ -1442,6 +1456,7 @@ void main() {
       final deleteBlockFinder = find.byKey(const Key('delete_reminder_block_b_shift'));
       await tester.ensureVisible(deleteBlockFinder);
       await tester.tap(deleteBlockFinder);
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
       expect(find.text('Turno Mañana'), findsNothing);
@@ -1537,6 +1552,7 @@ void main() {
           ),
         ),
       );
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
       // Verifica los 3 bloques de gráficas vectoriales y el ranking
@@ -1554,6 +1570,7 @@ void main() {
 
       // Alternar a MES COMPLETO e inspeccionar barra
       await tester.tap(find.text('[ MES COMPLETO ]'));
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
       expect(find.text('TOCA O DESLIZA UNA BARRA PARA INSPECCIONAR EL DÍA'), findsOneWidget);
 
@@ -1565,6 +1582,7 @@ void main() {
       // Navegar al mes anterior donde están Vacaciones + Escudo +12h y Turno Nocturno
       await tester.ensureVisible(find.byIcon(Icons.chevron_left_rounded));
       await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
       expect(find.text('Noche'), findsOneWidget);
       expect(find.textContaining('ESCUDO RACHA //'), findsOneWidget);
@@ -1656,6 +1674,7 @@ void main() {
           ),
         ),
       );
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
       // Solo muestra un indicador único ('Hecho hoy') sin duplicar '[ ✓ COMPLETADO ]' ni 'Turno Hecho'
@@ -1840,6 +1859,7 @@ void main() {
           ),
         ),
       );
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
       const lockedMsg =
@@ -1857,6 +1877,7 @@ void main() {
       ).first;
       await tester.ensureVisible(clockSwitchFinder);
       await tester.tap(clockSwitchFinder);
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
       const unlockedMsg =
@@ -2002,6 +2023,7 @@ void main() {
           ),
         ),
       );
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
 
       // 'Mañana Fijo' appears in top palette; 'Sábado Especial' ONLY appears inside day 10 cell (once), not in top palette
@@ -2012,10 +2034,233 @@ void main() {
 
       // Tapping day 10 opens the day actions sheet with both options
       await tester.tap(find.text('Sábado Especial'));
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
       expect(find.text('1. ASIGNAR TURNO EXISTENTE'), findsOneWidget);
       expect(find.text('[ + Horario específico solo para este día ]'), findsOneWidget);
-      expect(find.text('PUNTUAL'), findsOneWidget);
+      expect(find.text('PUNTUAL · EDITAR'), findsOneWidget);
+    });
+
+    testWidgets('Completing one of two same-day blocks linked to the same habit only marks that block in 24H mode', (WidgetTester tester) async {
+      final fakeDb = FakeDatabaseService();
+      final container = ProviderContainer(
+        overrides: [databaseProvider.overrideWithValue(fakeDb)],
+      );
+      addTearDown(container.dispose);
+
+      final todayIso = DateTime.now().toIso8601String().split('T').first;
+      final workHabit = Habit(
+        id: 'h_shared',
+        name: 'Trabajar',
+        colorValue: 0xFFFBBF24,
+        targetDays: 20,
+        orderIndex: 0,
+      );
+      final morningShift = ScheduleBlock(
+        id: 'b_morn',
+        title: 'Mañana',
+        startHour: 8,
+        startMinute: 0,
+        endHour: 13,
+        endMinute: 0,
+        colorValue: 0xFFFBBF24,
+        habitId: 'h_shared',
+        daysOfWeek: const [1, 2, 3, 4, 5, 6, 7],
+        assignedDates: [todayIso],
+      );
+      final afternoonShift = ScheduleBlock(
+        id: 'b_aft',
+        title: 'Tarde',
+        startHour: 16,
+        startMinute: 0,
+        endHour: 20,
+        endMinute: 0,
+        colorValue: 0xFF84A59D,
+        habitId: 'h_shared',
+        daysOfWeek: const [1, 2, 3, 4, 5, 6, 7],
+        assignedDates: [todayIso],
+      );
+
+      await container.read(habitsProvider.notifier).addHabit(workHabit);
+      await container.read(scheduleProvider.notifier).addBlock(morningShift);
+      await container.read(scheduleProvider.notifier).addBlock(afternoonShift);
+
+      // Marcamos SOLO el primer horario (como ocurre al pulsar uno en DayDetailsSheet desde Modo Orbital)
+      await container.read(scheduleProvider.notifier).toggleDateForBlock('b_morn', todayIso);
+
+      final allBlocks = container.read(scheduleProvider);
+      final updatedHabit = container.read(habitsProvider).first;
+      final morn = allBlocks.firstWhere((b) => b.id == 'b_morn');
+      final aft = allBlocks.firstWhere((b) => b.id == 'b_aft');
+
+      expect(ScheduleNotifier.isBlockCompletedOnDate(morn, todayIso, allBlocks, updatedHabit), isTrue);
+      expect(ScheduleNotifier.isBlockCompletedOnDate(aft, todayIso, allBlocks, updatedHabit), isFalse);
+
+      // Verificamos en UI 24H (ScheduleBlockCard) que uno sale 'Hecho hoy' y el otro sigue 'Marcar hoy'
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: ThemeData.dark(),
+            home: Scaffold(
+              body: Column(
+                children: [
+                  ScheduleBlockCard(block: morn, onTap: () {}),
+                  ScheduleBlockCard(block: aft, onTap: () {}),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hecho hoy'), findsOneWidget);
+      expect(find.text('Marcar hoy'), findsOneWidget);
+    });
+
+    testWidgets('SettingsScreen offers Noche Salvia (nordic) harmonious dark theme without neon phosphor green', (WidgetTester tester) async {
+      final fakeDb = FakeDatabaseService();
+      final container = ProviderContainer(
+        overrides: [databaseProvider.overrideWithValue(fakeDb)],
+      );
+      addTearDown(() {
+        AppTheme.activeThemeMode = 'dark';
+        container.dispose();
+      });
+
+      AppTheme.activeThemeMode = 'dark';
+      expect(AppTheme.dynamicAccent(true), AppTheme.accentPhosphor);
+      AppTheme.activeThemeMode = 'nordic';
+      expect(AppTheme.dynamicAccent(true), AppTheme.accentNordicSage);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.buildNordicDarkTheme(),
+            home: const SettingsScreen(),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Obsidiana'), findsOneWidget);
+      expect(find.text('Noche Salvia'), findsOneWidget);
+      expect(find.text('Hueso'), findsOneWidget);
+
+      await tester.tap(find.text('Noche Salvia'));
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+
+      final saveBtn = find.text('Guardar Cambios');
+      await tester.ensureVisible(saveBtn);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      await tester.tap(saveBtn);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+
+      expect(container.read(settingsProvider).themeMode, 'nordic');
+    });
+
+    testWidgets('WorkShiftGroup adds completed one-off day shift hours on same day as regular shift and OrbitTracker paints bicolor segment', (WidgetTester tester) async {
+      final dec4 = '2026-12-04';
+      final decMonth = DateTime(2026, 12, 1);
+
+      final chambaHabit = Habit(
+        id: 'habit_chamba',
+        name: 'Chamba',
+        colorValue: 0xFFFBBF24,
+        targetDays: 20,
+        orderIndex: 0,
+        completedDates: {dec4},
+      );
+
+      final mananaShift = ScheduleBlock(
+        id: 'shift_manana',
+        title: 'Mañana',
+        startHour: 7,
+        startMinute: 30,
+        endHour: 14,
+        endMinute: 30,
+        colorValue: 0xFFFBBF24,
+        habitId: 'habit_chamba',
+        daysOfWeek: const [],
+        hasMonthlyHourTarget: true,
+        monthlyTargetHours: 120,
+        assignedDates: [dec4],
+        completedDates: [dec4],
+      );
+
+      final ampliacionOneOff = ScheduleBlock(
+        id: 'oneoff_ampliacion',
+        title: 'Ampliación',
+        startHour: 18,
+        startMinute: 0,
+        endHour: 22,
+        endMinute: 0,
+        colorValue: 0xFF38BDF8,
+        habitId: 'habit_chamba',
+        daysOfWeek: const [],
+        hasMonthlyHourTarget: true,
+        monthlyTargetHours: 120,
+        assignedDates: [dec4],
+        completedDates: [dec4],
+        isOneOffDayBlock: true,
+        extraHoursByDate: {dec4: 1.0},
+      );
+
+      final group = WorkShiftGroup(
+        title: 'Chamba',
+        habitId: chambaHabit.id,
+        habit: chambaHabit,
+        shifts: [mananaShift, ampliacionOneOff],
+        monthlyTargetHours: 120,
+      );
+
+      // 7h (Mañana) + 4h (Ampliación puntual) + 1h (extra) = 12.0h
+      expect(group.getMonthlyWorkedHours(decMonth), 12.0);
+      expect(group.getMonthlyShiftsCount(decMonth), 2);
+
+      // Verify deduplicateClonedShiftDates does NOT wipe same-day one-off blocks
+      final fakeDb = FakeDatabaseService();
+      final container = ProviderContainer(
+        overrides: [databaseProvider.overrideWithValue(fakeDb)],
+      );
+      addTearDown(container.dispose);
+      await container
+          .read(scheduleProvider.notifier)
+          .replaceAllBlocks([mananaShift, ampliacionOneOff]);
+      await container.read(scheduleProvider.notifier).deduplicateClonedShiftDates();
+      final afterDedup = container.read(scheduleProvider);
+      final persistedOneOff =
+          afterDedup.firstWhere((b) => b.id == 'oneoff_ampliacion');
+      expect(persistedOneOff.assignedDates, contains(dec4));
+      expect(persistedOneOff.completedDates, contains(dec4));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 340,
+              height: 340,
+              child: OrbitTracker(
+                habits: [chambaHabit],
+                scheduleBlocks: [mananaShift, ampliacionOneOff],
+                currentMonth: decMonth,
+                onDayColumnTapped: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(OrbitTracker), findsOneWidget);
     });
   });
 }

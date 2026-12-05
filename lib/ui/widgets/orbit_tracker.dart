@@ -89,7 +89,7 @@ class _OrbitTrackerState extends State<OrbitTracker> with SingleTickerProviderSt
     var rotatedAngle = angle - startOffsetAngle;
     if (rotatedAngle < 0) rotatedAngle += 2 * math.pi;
 
-    final maxRadius = math.min(size.width, size.height) * 0.37;
+    final maxRadius = math.min(size.width, size.height) * 0.44;
     final minRadius = maxRadius * 0.3; 
     
     if (distance < minRadius || distance > maxRadius) return null;
@@ -265,7 +265,7 @@ class OrbitPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width * 0.5, size.height * 0.5);
-    final maxRadius = math.min(size.width, size.height) * 0.37;
+    final maxRadius = math.min(size.width, size.height) * 0.44;
     final minRadius = maxRadius * 0.3;
 
     // Rejilla de alta precisión adaptativa al tema
@@ -398,7 +398,7 @@ class OrbitPainter extends CustomPainter {
       final startAngle = startOffsetAngle + ((d - 1) * anglePerDay);
       final centerAngle = startAngle + (anglePerDay / 2);
       
-      final textRadius = maxRadius + 14.0;
+      final textRadius = maxRadius + 12.0;
       final tx = center.dx + textRadius * math.cos(centerAngle);
       final ty = center.dy + textRadius * math.sin(centerAngle);
 
@@ -556,7 +556,101 @@ class OrbitPainter extends CustomPainter {
 
         if (animatedSweep <= 0.0001) continue;
 
-        if (isCompleted) {
+        final oneOffBlocksOnDate = relatedBlocks
+            .where((b) =>
+                b.isOneOffDayBlock &&
+                (b.assignedDates.contains(dateIso) ||
+                    b.completedDates.contains(dateIso)))
+            .toList();
+        final hasRegularBlockOnDate = relatedBlocks.any(
+          (b) =>
+              !b.isOneOffDayBlock &&
+              (b.assignedDates.contains(dateIso) ||
+                  b.completedDates.contains(dateIso)),
+        );
+        final hasExtraHoursOnDate = relatedBlocks.any(
+          (b) => (b.extraHoursByDate[dateIso] ?? 0.0) > 0,
+        );
+
+        if (oneOffBlocksOnDate.isNotEmpty) {
+          final customBlock = oneOffBlocksOnDate.first;
+          final isCustomCompleted =
+              !isFutureDay && customBlock.completedDates.contains(dateIso);
+          final customColor = customBlock.color;
+
+          if (hasRegularBlockOnDate) {
+            // Segmento bicolor limpio: banda exterior para turno habitual, banda interior para horario puntual
+            final outerThickness = ringThickness * 0.62;
+            final innerThickness = ringThickness * 0.38;
+            final outerBandRadius = outerRadius - (outerThickness * 0.5);
+            final innerBandRadius = innerRadius + (innerThickness * 0.5);
+
+            final outerBandPaint = Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = outerThickness
+              ..strokeCap = StrokeCap.butt
+              ..color = isCompleted
+                  ? habit.color.withValues(alpha: cellProgress)
+                  : habit.color.withValues(
+                      alpha: (isDark ? 0.16 : 0.18) * cellProgress,
+                    );
+            canvas.drawArc(
+              Rect.fromCircle(center: center, radius: outerBandRadius),
+              startAngle,
+              animatedSweep,
+              false,
+              outerBandPaint,
+            );
+
+            final innerBandPaint = Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = innerThickness
+              ..strokeCap = StrokeCap.butt
+              ..color = isCustomCompleted
+                  ? customColor.withValues(alpha: cellProgress)
+                  : customColor.withValues(
+                      alpha: (isDark ? 0.34 : 0.38) * cellProgress,
+                    );
+            canvas.drawArc(
+              Rect.fromCircle(center: center, radius: innerBandRadius),
+              startAngle,
+              animatedSweep,
+              false,
+              innerBandPaint,
+            );
+
+            // Borde quirúrgico sutil de separación y perímetro
+            borderPaint.color = customColor.withValues(alpha: 0.72 * cellProgress);
+            final cellBorderPath = Path()
+              ..arcTo(innerRect, startAngle, animatedSweep, true)
+              ..arcTo(outerRect, startAngle + animatedSweep, -animatedSweep, false)
+              ..close();
+            canvas.drawPath(cellBorderPath, borderPaint);
+          } else {
+            // Solo horario puntual ese día: color propio del turno especial + ribete exterior acentuado
+            cellPaint.color = isCustomCompleted
+                ? customColor.withValues(alpha: cellProgress)
+                : customColor.withValues(
+                    alpha: (isDark ? 0.24 : 0.26) * cellProgress,
+                  );
+            canvas.drawArc(midRect, startAngle, animatedSweep, false, cellPaint);
+
+            final customRimPaint = Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.6
+              ..strokeCap = StrokeCap.butt
+              ..color = customColor.withValues(
+                alpha: (isCustomCompleted ? 0.95 : 0.65) * cellProgress,
+              );
+            canvas.drawArc(
+              outerRect,
+              startAngle,
+              animatedSweep,
+              false,
+              customRimPaint,
+            );
+          }
+        } else if (isCompleted) {
           cellPaint.color = habit.color.withValues(alpha: cellProgress);
           canvas.drawArc(midRect, startAngle, animatedSweep, false, cellPaint);
         } else {
@@ -572,6 +666,19 @@ class OrbitPainter extends CustomPainter {
             ..arcTo(outerRect, startAngle + animatedSweep, -animatedSweep, false)
             ..close();
           canvas.drawPath(cellBorderPath, borderPaint);
+        }
+
+        if (hasExtraHoursOnDate && !isFutureDay) {
+          final midAngle = startAngle + (animatedSweep * 0.5);
+          final pipRadius = math.max(innerRadius + 2.0, outerRadius - 3.2);
+          final pipPos = Offset(
+            center.dx + pipRadius * math.cos(midAngle),
+            center.dy + pipRadius * math.sin(midAngle),
+          );
+          final pipPaint = Paint()
+            ..style = PaintingStyle.fill
+            ..color = const Color(0xFFFBBF24).withValues(alpha: cellProgress);
+          canvas.drawCircle(pipPos, 2.2, pipPaint);
         }
       }
     }

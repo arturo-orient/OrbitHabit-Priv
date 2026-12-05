@@ -178,8 +178,13 @@ class _OrbitClock24State extends ConsumerState<OrbitClock24>
     }
 
     final effectiveDateIso = _getEffectiveDateIso(activeBlock, _now);
-    final isHabitDoneToday = (linkedHabit?.completedDates.contains(effectiveDateIso) ?? false) ||
-        (activeBlock?.completedDates.contains(effectiveDateIso) ?? false);
+    final isHabitDoneToday = activeBlock != null &&
+        ScheduleNotifier.isBlockCompletedOnDate(
+          activeBlock,
+          effectiveDateIso,
+          widget.blocks,
+          linkedHabit,
+        );
 
     final theme = Theme.of(context);
     final textColor = theme.textTheme.bodyLarge?.color ?? Colors.white;
@@ -546,8 +551,12 @@ class _OrbitClockPainter extends CustomPainter {
       final isLightBlockColor = blockColor.computeLuminance() > 0.55;
       final contrastFg = isLightBlockColor ? const Color(0xFF141414) : Colors.white;
       final effectiveIso = seg.effectiveDateIso ?? todayIso;
-      final isSegmentCompleted = block.completedDates.contains(effectiveIso) ||
-          (linked?.completedDates.contains(effectiveIso) ?? false);
+      final isSegmentCompleted = ScheduleNotifier.isBlockCompletedOnDate(
+        block,
+        effectiveIso,
+        blocks,
+        linked,
+      );
 
       final startAngle = -math.pi / 2 + (seg.startMinutes / 1440.0) * 2 * math.pi;
       final sweepAngle = (seg.sweepMinutes / 1440.0) * 2 * math.pi;

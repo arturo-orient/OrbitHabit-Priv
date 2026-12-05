@@ -303,19 +303,12 @@ class _DayDetailsSheetState extends ConsumerState<DayDetailsSheet> {
                                 ScheduleNotifier.blockLinksToHabit(block, h, h.id),
                             orElse: () => null,
                           );
-                      final isDirectlyDone =
-                          block.completedDates.contains(dateIso);
-                      final isHabitDoneWithoutSibling = linkedHabit != null &&
-                          linkedHabit.completedDates.contains(dateIso) &&
-                          !allBlocks.any(
-                            (other) =>
-                                other.id != block.id &&
-                                ScheduleNotifier.blockLinksToHabit(
-                                    other, linkedHabit, linkedHabit.id) &&
-                                other.completedDates.contains(dateIso),
-                          );
-                      final isCompleted =
-                          isDirectlyDone || isHabitDoneWithoutSibling;
+                      final isCompleted = ScheduleNotifier.isBlockCompletedOnDate(
+                        block,
+                        dateIso,
+                        allBlocks,
+                        linkedHabit,
+                      );
 
                       return _buildBlockItem(
                         context: context,

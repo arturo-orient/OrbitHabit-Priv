@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v1.2.7.2-C8FF00?labelColor=0D0E12" alt="Version v1.2.7.2"/>
+  <img src="https://img.shields.io/badge/Version-v1.2.8-8AB8AA?labelColor=0C0E10" alt="Version v1.2.8"/>
   <img src="https://img.shields.io/badge/Flutter-3.12+-02569B?logo=flutter" alt="Flutter"/>
   <img src="https://img.shields.io/badge/Dart-3.12+-0175C2?logo=dart" alt="Dart"/>
   <img src="https://img.shields.io/badge/Riverpod-3.x-00B0FF" alt="Riverpod"/>
@@ -21,13 +21,13 @@
 
 <p align="center">
   <a href="https://github.com/arturo-orient/OrbitHabit/releases/latest/download/OrbitHabit.apk">
-    <img src="https://img.shields.io/badge/⬇_Download_APK-OrbitHabit_v1.2.7.2-52968C?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" height="46"/>
+    <img src="https://img.shields.io/badge/⬇_Download_APK-OrbitHabit_v1.2.8-52968C?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" height="46"/>
   </a>
 </p>
 
 ---
 
-## 📸 Interface Gallery (v1.2.7.2)
+## 📸 Interface Gallery (v1.2.8)
 
 ### 1. Core Orbital Views & Multi-Task Shift Calendar
 <p align="center">
@@ -65,7 +65,25 @@
 
 ---
 
-## 🚀 What's New in v1.2.7.2
+## 🚀 What's New in v1.2.8
+
+OrbitHabit **v1.2.8 (`1.2.8+20`)** introduces the harmonious **Noche Salvia** dark theme, editable one-off day shifts with full monthly hour aggregation, bicolor custom shift indicators in the Orbital Wheel, and beta-ready Android release packaging:
+
+* 🎨 **New Harmonious Dark Theme — *Noche Salvia* (`'nordic'`)**:
+  * Soft slate-dark palette (`#0C0E10` canvas, `#131619` / `#1A1E22` elevated surfaces) paired with a calm Nordic Sage accent (`#8AB8AA`) instead of high-glare neon phosphor green.
+  * Selectable in **Ajustes → Tema Visual** alongside **Obsidiana** and **Hueso**, with dynamic accent routing across every screen (`AppTheme.dynamicAccent(isDark)`).
+* ✏️ **Editable One-Off Day Shifts & Accurate Same-Day Hour Totals (`ShiftCalendarScreen` & `WorkShiftGroup`)**:
+  * Tap any one-off shift's **`PUNTUAL · EDITAR`** chip (or its title/time block) inside the day details sheet to edit its title, exact start/end time, color, or monthly-hours toggle without breaking card alignment.
+  * Fixed `WorkShiftGroup.getEffectiveWorkedDatesForShift` and `ScheduleNotifier.deduplicateClonedShiftDates()` so completed one-off shifts on the same date as a regular shift (e.g., `7h` morning shift + `4h` extension = `11h`) are always preserved across restarts/updates and counted in monthly totals.
+* 🪐 **Bicolor Custom Shift & Overtime Indicators in the Orbital Wheel (`OrbitTracker`)**:
+  * Days combining a regular shift and a one-off custom shift render a crisp **bicolor split ring segment** (outer band for the habit/regular shift, inner band for the custom shift).
+  * Standalone one-off shifts render in their own color with an accented outer rim, and days with logged extra hours (`extraHoursByDate > 0`) display an amber indicator dot.
+* 📦 **Beta-Ready Android Release Packaging (`com.orbithabit.app`)**:
+  * Unified version `1.2.8+20` across `pubspec.yaml` and `app_version.dart`, dedicated `com.orbithabit.app` application ID, and `key.properties`-backed release signing in `android/app/build.gradle.kts` for seamless in-place beta updates.
+
+---
+
+## ✨ Previous Release Highlights (v1.2.7.2)
 
 OrbitHabit **v1.2.7.2** upgrades the Shift Calendar, 24H Polar Clock, Orbital Wheel, and Dual-Alert Notification Engine with 1-day custom schedules, per-day extra-hour badges, exact-minute shift durations, high-contrast clock needles, and strict bidirectional past-day synchronization:
 

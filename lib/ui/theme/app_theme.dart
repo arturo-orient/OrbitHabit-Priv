@@ -30,16 +30,30 @@ class AppTheme {
   static const Color boneTextSecondary = Color(0xFF4B5563); // Gris 600 nítido y legible
   static const Color boneTextMuted = Color(0xFF6B7280); // Gris 500
 
-  // Acento Único (Fósforo en Oscuro / Cobalto Suizo en Claro)
+  // Modo Oscuro Armonioso (Noche Salvia - Grafito + Salvia Suave)
+  static const Color nordicCanvas = Color(0xFF0C0E10);
+  static const Color nordicSurface = Color(0xFF131619);
+  static const Color nordicSurfaceElevated = Color(0xFF1A1E22);
+  static const Color nordicBorder = Color(0x16FFFFFF);
+  static const Color accentNordicSage = Color(0xFF8AB8AA); // Salvia Nórdica Armoniosa (Oscuro)
+
+  // Acento Único (Fósforo en Obsidiana / Salvia en Noche Salvia / Cobalto Suizo en Claro)
   static const Color accentPhosphor = Color(0xFFD4FF00); // Verde Citrón Ácido (Oscuro)
   static const Color accentPhosphorDim = Color(0x1FD4FF00); // 12% opacidad
   static const Color accentPhosphorGlow = Color(0x40D4FF00); // 25% opacidad
   static const Color accentCobalt = Color(0xFF0052FF); // Azul Cobalto de alto contraste (Claro)
 
-  /// Devuelve el color de acento ideal según el tema:
-  /// - Modo oscuro: Fósforo Citrón eléctrico (#D4FF00) sobre fondo obsidiana.
-  /// - Modo claro: Azul Cobalto de alta gama (#0052FF) con contraste AAA sobre fondo blanco.
-  static Color dynamicAccent(bool isDark) => isDark ? accentPhosphor : accentCobalt;
+  /// Modo de tema activo sincronizado desde [OrbitHabitApp] para resolver el acento dinámico.
+  static String activeThemeMode = 'dark';
+
+  /// Devuelve el color de acento ideal según el tema activo:
+  /// - Modo claro ('light'): Azul Cobalto de alta gama (#0052FF).
+  /// - Modo oscuro armonioso ('nordic'): Salvia Nórdica (#8AB8AA) sobre grafito profundo.
+  /// - Modo oscuro estándar ('dark'): Fósforo Citrón eléctrico (#D4FF00) sobre obsidiana.
+  static Color dynamicAccent(bool isDark) {
+    if (!isDark) return accentCobalt;
+    return activeThemeMode == 'nordic' ? accentNordicSage : accentPhosphor;
+  }
 
   // Acentos Semánticos Suizos
   static const Color errorRed = Color(0xFFFF453A);
@@ -127,8 +141,13 @@ class AppTheme {
   // ==========================================
   // CONSTRUCCIÓN THEMEDATA NATIVO FLUTTER
   // ==========================================
-  static ThemeData buildDarkTheme() {
+  static ThemeData buildDarkTheme({bool harmonious = false}) {
     final base = ThemeData.dark();
+    final canvasCol = harmonious ? nordicCanvas : obsidianCanvas;
+    final surfaceCol = harmonious ? nordicSurface : obsidianSurface;
+    final borderCol = harmonious ? nordicBorder : obsidianBorder;
+    final accentCol = harmonious ? accentNordicSage : accentPhosphor;
+
     final textTheme = GoogleFonts.interTextTheme(base.textTheme).copyWith(
       displayLarge: displayStyle(fontSize: 32, fontWeight: FontWeight.w700, color: obsidianTextPrimary),
       displayMedium: displayStyle(fontSize: 26, fontWeight: FontWeight.w600, color: obsidianTextPrimary),
@@ -144,16 +163,16 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      scaffoldBackgroundColor: obsidianCanvas,
-      canvasColor: obsidianCanvas,
-      cardColor: obsidianSurface,
-      dividerColor: obsidianBorder,
-      colorScheme: const ColorScheme.dark(
-        surface: obsidianSurface,
-        primary: accentPhosphor,
-        secondary: accentPhosphor,
+      scaffoldBackgroundColor: canvasCol,
+      canvasColor: canvasCol,
+      cardColor: surfaceCol,
+      dividerColor: borderCol,
+      colorScheme: ColorScheme.dark(
+        surface: surfaceCol,
+        primary: accentCol,
+        secondary: accentCol,
         error: errorRed,
-        outline: obsidianBorder,
+        outline: borderCol,
       ),
       textTheme: textTheme,
       appBarTheme: const AppBarTheme(
@@ -169,6 +188,8 @@ class AppTheme {
       ),
     );
   }
+
+  static ThemeData buildNordicDarkTheme() => buildDarkTheme(harmonious: true);
 
   static ThemeData buildLightTheme() {
     final base = ThemeData.light();

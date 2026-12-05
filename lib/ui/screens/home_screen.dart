@@ -1130,7 +1130,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
                         aspectRatio: 1.0,
                         child: Padding(
                           key: _orbitDialTourKey,
-                          padding: const EdgeInsets.all(16.0),
+                          padding: const EdgeInsets.all(12.0),
                           child: OrbitTracker(
                             habits: orbitHabits,
                             scheduleBlocks: scheduleBlocks,
