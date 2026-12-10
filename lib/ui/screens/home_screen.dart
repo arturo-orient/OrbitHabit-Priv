@@ -725,6 +725,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
       // 2. Reactively synchronize unlocked achievements (supports real-time revocation)
       try {
         final currentBlocks = ref.read(scheduleProvider);
+        if (DemoSeederService.isDemoModeActive(next, currentBlocks)) {
+          _knownUnlockedAchievementIds = const {};
+          return;
+        }
         final prevKnown = _knownUnlockedAchievementIds ??
             Achievement.calculate(previous, settings.vacationDates, currentBlocks)
                 .where((a) => a.isUnlocked)
@@ -755,6 +759,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
       if (previous == null) return;
       try {
         final currentHabits = ref.read(habitsProvider);
+        if (DemoSeederService.isDemoModeActive(currentHabits, next)) {
+          _knownUnlockedAchievementIds = const {};
+          return;
+        }
         final prevKnown = _knownUnlockedAchievementIds ??
             Achievement.calculate(currentHabits, settings.vacationDates, previous)
                 .where((a) => a.isUnlocked)
@@ -808,7 +816,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
               children: [
                 // TOP BAR: BRAND & CONTROLS
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 14.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
                   decoration: BoxDecoration(
                     border: Border(
                       bottom: BorderSide(
@@ -821,129 +829,144 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // Marca
-                      Text(
-                        'OrbitHabit',
-                        style: AppTheme.displayStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.4,
-                          color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
-                        ),
-                      ),
-                      // Cluster de Controles de Precisión
-                      Row(
-                        children: [
-                          // Selector de vista compacto [ ÓRBITA | 24H ]
-                          Container(
-                            key: _viewSwitcherTourKey,
-                            padding: const EdgeInsets.all(2),
-                            decoration: AppTheme.bentoCard(
-                              isLight: !isDark,
-                              borderRadius: AppTheme.radiusXs,
-                            ),
-                            child: Row(
-                              children: [
-                                _buildCompactViewTab(0, Icons.adjust_rounded, 'ÓRBITA'),
-                                _buildCompactViewTab(1, Icons.schedule_rounded, '24H'),
-                              ],
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'OrbitHabit',
+                            style: AppTheme.displayStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.4,
+                              color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
                             ),
                           ),
-                          const SizedBox(width: 8),
-
-                          // Estadísticas y Guía (?) agrupados bajo _statsBtnTourKey para el Paso 7
-                          Row(
-                            key: _statsBtnTourKey,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      // Cluster de Controles de Precisión
+                      Flexible(
+                        flex: 3,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              // Estadísticas
+                              // Selector de vista compacto [ ÓRBITA | 24H ]
+                              Container(
+                                key: _viewSwitcherTourKey,
+                                padding: const EdgeInsets.all(2),
+                                decoration: AppTheme.bentoCard(
+                                  isLight: !isDark,
+                                  borderRadius: AppTheme.radiusXs,
+                                ),
+                                child: Row(
+                                  children: [
+                                    _buildCompactViewTab(0, Icons.adjust_rounded, 'ÓRBITA'),
+                                    _buildCompactViewTab(1, Icons.schedule_rounded, '24H'),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+
+                              // Estadísticas y Guía (?) agrupados bajo _statsBtnTourKey para el Paso 7
+                              Row(
+                                key: _statsBtnTourKey,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  // Estadísticas
+                                  GestureDetector(
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(builder: (_) => const StatisticsScreen()),
+                                      );
+                                    },
+                                    child: Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: AppTheme.bentoCard(
+                                        isLight: !isDark,
+                                        borderRadius: AppTheme.radiusXs,
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Icon(
+                                        Icons.bar_chart_rounded,
+                                        size: 17,
+                                        color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+
+                                  // Tour Guiado Interactivo / Manual Técnico
+                                  GestureDetector(
+                                    onTap: _startGuidedTour,
+                                    onLongPress: () {
+                                      HapticFeedback.selectionClick();
+                                      showModalBottomSheet(
+                                        context: context,
+                                        backgroundColor: Colors.transparent,
+                                        isScrollControlled: true,
+                                        builder: (_) => FractionallySizedBox(
+                                          heightFactor: 0.88,
+                                          child: OrbitGuideSheet(
+                                            onStartTour: _startGuidedTour,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    child: Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: AppTheme.bentoCard(
+                                        isLight: !isDark,
+                                        borderRadius: AppTheme.radiusXs,
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Icon(
+                                        Icons.help_outline_rounded,
+                                        size: 17,
+                                        color: _tourStep != null
+                                            ? AppTheme.dynamicAccent(isDark)
+                                            : (isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(width: 6),
+
+                              // Ajustes
                               GestureDetector(
                                 onTap: () {
                                   HapticFeedback.selectionClick();
                                   Navigator.push(
                                     context,
-                                    MaterialPageRoute(builder: (_) => const StatisticsScreen()),
+                                    MaterialPageRoute(builder: (_) => const SettingsScreen()),
                                   );
                                 },
                                 child: Container(
-                                  width: 34,
-                                  height: 34,
+                                  width: 32,
+                                  height: 32,
                                   decoration: AppTheme.bentoCard(
                                     isLight: !isDark,
                                     borderRadius: AppTheme.radiusXs,
                                   ),
                                   alignment: Alignment.center,
                                   child: Icon(
-                                    Icons.bar_chart_rounded,
+                                    Icons.tune_rounded,
                                     size: 17,
                                     color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 8),
-
-                              // Tour Guiado Interactivo / Manual Técnico
-                              GestureDetector(
-                                onTap: _startGuidedTour,
-                                onLongPress: () {
-                                  HapticFeedback.selectionClick();
-                                  showModalBottomSheet(
-                                    context: context,
-                                    backgroundColor: Colors.transparent,
-                                    isScrollControlled: true,
-                                    builder: (_) => FractionallySizedBox(
-                                      heightFactor: 0.88,
-                                      child: OrbitGuideSheet(
-                                        onStartTour: _startGuidedTour,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: Container(
-                                  width: 34,
-                                  height: 34,
-                                  decoration: AppTheme.bentoCard(
-                                    isLight: !isDark,
-                                    borderRadius: AppTheme.radiusXs,
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Icon(
-                                    Icons.help_outline_rounded,
-                                    size: 17,
-                                    color: _tourStep != null
-                                        ? AppTheme.dynamicAccent(isDark)
-                                        : (isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary),
-                                  ),
-                                ),
-                              ),
                             ],
                           ),
-                          const SizedBox(width: 8),
-
-                          // Ajustes
-                          GestureDetector(
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (_) => const SettingsScreen()),
-                              );
-                            },
-                            child: Container(
-                              width: 34,
-                              height: 34,
-                              decoration: AppTheme.bentoCard(
-                                isLight: !isDark,
-                                borderRadius: AppTheme.radiusXs,
-                              ),
-                              alignment: Alignment.center,
-                              child: Icon(
-                                Icons.tune_rounded,
-                                size: 17,
-                                color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
@@ -1061,60 +1084,67 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
                             children: [
                               // Barra de Estado del Mes (Instrumento)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         // Selector del mes
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            GestureDetector(
-                              onTap: () => _changeMonth(-1),
-                              child: Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: AppTheme.bentoCard(
-                                  isLight: !isDark,
-                                  borderRadius: AppTheme.radiusXs,
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                GestureDetector(
+                                  onTap: () => _changeMonth(-1),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: AppTheme.bentoCard(
+                                      isLight: !isDark,
+                                      borderRadius: AppTheme.radiusXs,
+                                    ),
+                                    child: Icon(
+                                      Icons.chevron_left,
+                                      size: 16,
+                                      color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
+                                    ),
+                                  ),
                                 ),
-                                child: Icon(
-                                  Icons.chevron_left,
-                                  size: 16,
-                                  color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  child: Text(
+                                    settings.vacationDates.contains(DateTime.now().toIso8601String().split('T').first)
+                                        ? 'PAUSA'
+                                        : monthName.toUpperCase(),
+                                    style: AppTheme.monoStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 1.5,
+                                      color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                GestureDetector(
+                                  onTap: () => _changeMonth(1),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: AppTheme.bentoCard(
+                                      isLight: !isDark,
+                                      borderRadius: AppTheme.radiusXs,
+                                    ),
+                                    child: Icon(
+                                      Icons.chevron_right,
+                                      size: 16,
+                                      color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              child: Text(
-                                settings.vacationDates.contains(DateTime.now().toIso8601String().split('T').first)
-                                    ? 'PAUSA'
-                                    : monthName.toUpperCase(),
-                                style: AppTheme.monoStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.5,
-                                  color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
-                                ),
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () => _changeMonth(1),
-                              child: Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: AppTheme.bentoCard(
-                                  isLight: !isDark,
-                                  borderRadius: AppTheme.radiusXs,
-                                ),
-                                child: Icon(
-                                  Icons.chevron_right,
-                                  size: 16,
-                                  color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
+                        const SizedBox(width: 8),
 
                         // Botón Calendario (unificado con Vista 24H)
                         _buildCalendarButton(isDark),
@@ -1885,9 +1915,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
 
   Widget _buildEmptyState(bool isDark) {
     return Center(
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
         decoration: AppTheme.bentoCard(
           isLight: !isDark,
           borderRadius: AppTheme.radiusMd,
@@ -2002,24 +2034,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
                   ),
                 ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.bolt_rounded, size: 16, color: AppTheme.dynamicAccent(isDark)),
-                  const SizedBox(width: 6),
-                  Text(
-                    '⚡ CARGAR ÓRBITA DEMO',
-                    style: AppTheme.monoStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
-                      color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.bolt_rounded, size: 16, color: AppTheme.dynamicAccent(isDark)),
+                    const SizedBox(width: 6),
+                    Text(
+                      'CARGAR ÓRBITA DEMO',
+                      style: AppTheme.monoStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                        color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
+        ),
         ),
       ),
     );

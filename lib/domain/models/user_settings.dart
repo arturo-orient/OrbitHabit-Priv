@@ -75,7 +75,7 @@ class UserSettings {
       return UserSettings.defaultSettings();
     }
     return UserSettings(
-      userName: map['userName'] as String? ?? 'Arturo',
+      userName: map['userName'] as String? ?? 'Explorador',
       avatarEmoji: map['avatarEmoji'] as String? ?? '🧘',
       avatarColorValue: map['avatarColorValue'] as int? ?? 0xFF84A59D, // Verde Salvia
       notificationHour: map['notificationHour'] as int? ?? 21,
@@ -91,7 +91,7 @@ class UserSettings {
 
   factory UserSettings.defaultSettings() {
     return UserSettings(
-      userName: 'Arturo',
+      userName: '',
       avatarEmoji: '🧘',
       avatarColorValue: 0xFF84A59D,
       notificationHour: 21,

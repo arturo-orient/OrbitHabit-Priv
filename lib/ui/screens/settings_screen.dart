@@ -556,13 +556,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
   }
 
   void _saveSettings() {
-    final name = _nameController.text.trim();
-    if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Introduce un nombre o alias válido')),
-      );
-      return;
-    }
+    final rawName = _nameController.text.trim();
+    final name = rawName.isEmpty ? 'Explorador' : rawName;
 
     final current = ref.read(settingsProvider);
     final updated = current.copyWith(

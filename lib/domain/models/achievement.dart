@@ -28,12 +28,16 @@ class Achievement {
     List<String> vacationDates = const [],
     List<ScheduleBlock> scheduleBlocks = const [],
   ]) {
+    // Excluir datos de demostración para que el Modo Demo nunca desbloquee logros reales
+    final realHabits = habits.where((h) => !h.id.startsWith('demo_')).toList();
+    final realBlocks = scheduleBlocks.where((b) => !b.id.startsWith('demo_')).toList();
+
     // 1. Calculate general statistics
-    final int habitsCount = habits.length;
+    final int habitsCount = realHabits.length;
     
     // Escudo de Guardia Pesada: proteger rachas de hábitos en días con jornadas >= 12h
-    final heavyShieldDates = scheduleBlocks.isNotEmpty
-        ? StreakUtils.computeHeavyDutyShieldDates(scheduleBlocks)
+    final heavyShieldDates = realBlocks.isNotEmpty
+        ? StreakUtils.computeHeavyDutyShieldDates(realBlocks)
         : const <String>{};
     final effectiveVacationDates = {...vacationDates, ...heavyShieldDates}.toList();
     
@@ -96,7 +100,7 @@ class Achievement {
       }
     }
 
-    for (final habit in habits) {
+    for (final habit in realHabits) {
       uniqueColors.add(habit.color.value);
 
       final maxStreak = StreakUtils.calculateMaxStreak(habit, effectiveVacationDates);
@@ -115,13 +119,13 @@ class Achievement {
     }
 
     // Incluir también fechas completadas en bloques horarios para revocación/desbloqueo 100% reactivo
-    for (final block in scheduleBlocks) {
+    for (final block in realBlocks) {
       final linkedHabit = block.habitId != null
-          ? habits.cast<Habit?>().firstWhere(
+          ? realHabits.cast<Habit?>().firstWhere(
                 (h) => h?.id == block.habitId,
                 orElse: () => null,
               )
-          : habits.cast<Habit?>().firstWhere(
+          : realHabits.cast<Habit?>().firstWhere(
                 (h) => h != null && h.name.trim().toLowerCase() == block.title.trim().toLowerCase(),
                 orElse: () => null,
               );

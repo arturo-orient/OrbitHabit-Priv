@@ -23,10 +23,19 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final PageController _pageController = PageController();
-  final _nameController = TextEditingController(text: 'Arturo');
+  final _nameController = TextEditingController();
   int _currentPage = 0;
 
   String _themeMode = 'dark';
+
+  void _previewTheme(String mode) {
+    setState(() => _themeMode = mode);
+    HapticFeedback.selectionClick();
+    final current = ref.read(settingsProvider);
+    ref.read(settingsProvider.notifier).updateSettings(
+          current.copyWith(themeMode: mode),
+        );
+  }
   bool _loadDemoData = false;
   String _selectedEmoji = '🧘';
   int _selectedColorValue = 0xFF84A59D;
@@ -64,8 +73,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     HapticFeedback.heavyImpact();
 
     final name = asGuest
-        ? 'Arturo'
-        : (_nameController.text.trim().isEmpty ? 'Arturo' : _nameController.text.trim());
+        ? 'Explorador'
+        : (_nameController.text.trim().isEmpty
+            ? 'Explorador'
+            : _nameController.text.trim());
     final emoji = asGuest ? '🧘' : _selectedEmoji;
     final color = asGuest ? 0xFF84A59D : _selectedColorValue;
     final theme = asGuest ? 'dark' : _themeMode;
@@ -491,10 +502,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             children: [
               Expanded(
                 child: GestureDetector(
-                  onTap: () {
-                    setState(() => _themeMode = 'dark');
-                    HapticFeedback.selectionClick();
-                  },
+                  onTap: () => _previewTheme('dark'),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
                     decoration: BoxDecoration(
@@ -537,10 +545,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: GestureDetector(
-                  onTap: () {
-                    setState(() => _themeMode = 'nordic');
-                    HapticFeedback.selectionClick();
-                  },
+                  onTap: () => _previewTheme('nordic'),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
                     decoration: BoxDecoration(
@@ -583,10 +588,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: GestureDetector(
-                  onTap: () {
-                    setState(() => _themeMode = 'light');
-                    HapticFeedback.selectionClick();
-                  },
+                  onTap: () => _previewTheme('light'),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
                     decoration: BoxDecoration(
@@ -629,6 +631,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 12),
+
+          // Mini-preview en vivo del tema seleccionado
+          _buildOnboardingThemePreview(),
           const SizedBox(height: 18),
 
           // 4. Toggle Opcional: Cargar Órbita Demo
@@ -713,6 +719,132 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ),
           const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOnboardingThemePreview() {
+    final isLightPreview = _themeMode == 'light';
+    final isNordicPreview = _themeMode == 'nordic';
+    final bg = isLightPreview
+        ? AppTheme.boneCanvas
+        : (isNordicPreview ? AppTheme.nordicCanvas : AppTheme.obsidianCanvas);
+    final surface = isLightPreview
+        ? AppTheme.boneSurface
+        : (isNordicPreview ? AppTheme.nordicSurface : AppTheme.obsidianSurface);
+    final border = isLightPreview
+        ? AppTheme.boneBorder
+        : (isNordicPreview ? AppTheme.nordicBorder : AppTheme.obsidianBorder);
+    final textPrimary = isLightPreview
+        ? AppTheme.boneTextPrimary
+        : AppTheme.obsidianTextPrimary;
+    final textSecondary = isLightPreview
+        ? AppTheme.boneTextSecondary
+        : AppTheme.obsidianTextSecondary;
+    final previewAccent = isLightPreview
+        ? AppTheme.accentCobalt
+        : (isNordicPreview ? AppTheme.accentNordicSage : AppTheme.accentPhosphor);
+    final previewLabel = isLightPreview
+        ? 'HUESO · CLARO'
+        : (isNordicPreview ? 'NOCHE SALVIA · OSCURO SUAVE' : 'OBSIDIANA · OSCURO NEÓN');
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: AppTheme.radiusSm,
+        border: Border.all(color: border, width: 1.0),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'VISTA PREVIA // $previewLabel',
+                style: AppTheme.monoStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.9,
+                  color: previewAccent,
+                ),
+              ),
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: previewAccent,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: surface,
+              borderRadius: AppTheme.radiusXs,
+              border: Border.all(color: border, width: 1.0),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: previewAccent,
+                    borderRadius: BorderRadius.circular(2.5),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Lectura · 12 días',
+                        style: AppTheme.displayStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: textPrimary,
+                        ),
+                      ),
+                      Text(
+                        'Racha activa · 20:30 - 21:15',
+                        style: AppTheme.monoStyle(
+                          fontSize: 9.5,
+                          color: textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: previewAccent.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(5),
+                    border: Border.all(
+                      color: previewAccent.withValues(alpha: 0.55),
+                    ),
+                  ),
+                  child: Text(
+                    'HECHO',
+                    style: AppTheme.monoStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w800,
+                      color: previewAccent,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

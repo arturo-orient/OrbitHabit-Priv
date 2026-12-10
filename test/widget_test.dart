@@ -27,6 +27,7 @@ import 'package:orbithabit/ui/widgets/guided_tour_overlay.dart';
 import 'package:orbithabit/ui/widgets/release_notes_sheet.dart';
 import 'package:orbithabit/ui/widgets/unified_task_sheet.dart';
 import 'package:orbithabit/ui/widgets/orbit_tracker.dart';
+import 'package:orbithabit/ui/screens/home_screen.dart';
 import 'package:orbithabit/ui/screens/settings_screen.dart';
 import 'package:orbithabit/ui/screens/shift_calendar_screen.dart';
 import 'package:orbithabit/ui/screens/statistics_screen.dart';
@@ -2369,6 +2370,66 @@ void main() {
       );
       expect(container.read(habitsProvider), isEmpty);
       expect(container.read(scheduleProvider), isEmpty);
+    });
+
+    testWidgets('Beta v2.0.1 fixes: no hardcoded Arturo default, Demo Mode unlocks zero achievements, and compact 360dp top bar has zero overflow', (WidgetTester tester) async {
+      // 1. Default settings should not hardcode 'Arturo'
+      expect(UserSettings.defaultSettings().userName, isEmpty);
+
+      // 2. Demo habits & blocks must unlock 0 achievements
+      final demoHabit = Habit(
+        id: 'demo_work',
+        name: 'Trabajar',
+        colorValue: 0xFFF59E0B,
+        targetDays: 20,
+        orderIndex: 0,
+        completedDates: {'2026-12-01', '2026-12-02', '2026-12-25'},
+      );
+      final demoBlock = ScheduleBlock(
+        id: 'demo_shift_1',
+        title: 'Mañana',
+        startHour: 8,
+        startMinute: 0,
+        endHour: 15,
+        endMinute: 0,
+        colorValue: 0xFFF59E0B,
+        habitId: 'demo_work',
+        daysOfWeek: const [1, 2, 3, 4, 5],
+        completedDates: const ['2026-12-01', '2026-12-02'],
+      );
+      final demoAchievements = Achievement.calculate([demoHabit], const [], [demoBlock]);
+      expect(demoAchievements.where((a) => a.isUnlocked), isEmpty);
+
+      // 3. HomeScreen at narrow 360x640 renders top bar & empty state cleanly without overflow
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final fakeDb = FakeDatabaseService();
+      await fakeDb.saveSetting('last_seen_app_version', '2.0.1');
+      final container = ProviderContainer(
+        overrides: [databaseProvider.overrideWithValue(fakeDb)],
+      );
+      addTearDown(container.dispose);
+      await container.read(settingsProvider.notifier).updateSettings(
+        UserSettings.defaultSettings().copyWith(
+          isFirstTime: false,
+          themeMode: 'light',
+        ),
+      );
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: HomeScreen()),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(tester.takeException(), isNull);
+      expect(find.byIcon(Icons.tune_rounded), findsOneWidget);
     });
   });
 }
