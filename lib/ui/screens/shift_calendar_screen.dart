@@ -1825,7 +1825,9 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
+            constraints: BoxConstraints(
+              maxWidth: AppTheme.responsiveMaxWidth(context, tabletMax: 820),
+            ),
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               children: [

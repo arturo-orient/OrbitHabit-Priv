@@ -795,7 +795,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
           children: [
             Center(
           child: Container(
-            constraints: const BoxConstraints(maxWidth: 520),
+            constraints: BoxConstraints(maxWidth: AppTheme.responsiveMaxWidth(context)),
             decoration: BoxDecoration(
               gradient: RadialGradient(
                 center: const Alignment(0, -0.25),

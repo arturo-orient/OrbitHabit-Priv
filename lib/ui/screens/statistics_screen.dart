@@ -138,7 +138,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       ),
       body: Center(
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 520),
+          constraints: BoxConstraints(maxWidth: AppTheme.responsiveMaxWidth(context)),
           decoration: BoxDecoration(
             border: Border.symmetric(
               vertical: BorderSide(color: borderColor, width: AppTheme.borderPrecision),

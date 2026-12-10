@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -5,6 +6,17 @@ import 'package:google_fonts/google_fonts.dart';
 /// Inspirado en Neo-Bento con rigor técnico suizo (Swiss Grid).
 class AppTheme {
   AppTheme._();
+
+  /// Ancho máximo adaptativo: ocupa el 100% en móviles (<600dp) y escala
+  /// con aire editorial en tablets (>=600dp) sin perder la estructura Swiss Grid.
+  static double responsiveMaxWidth(
+    BuildContext context, {
+    double tabletMax = 760.0,
+  }) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (width < 600) return double.infinity;
+    return math.min(width * 0.90, tabletMax);
+  }
 
   // ==========================================
   // PALETA CROMÁTICA EXACTA

@@ -2430,6 +2430,11 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byIcon(Icons.tune_rounded), findsOneWidget);
+
+      // 4. Tablet portrait size (800x1280) also scales smoothly with zero overflow
+      tester.view.physicalSize = const Size(800, 1280);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(tester.takeException(), isNull);
     });
   });
 }
