@@ -2436,5 +2436,107 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('Multi-device responsive layout: 0 overflows across compact phone, standard phone, large phone + 1.25x font, phablet, and tablet', (WidgetTester tester) async {
+      final devices = <({String label, Size size, double textScale})>[
+        (label: 'Compact 320x568', size: const Size(320, 568), textScale: 1.0),
+        (label: 'Standard 360x640', size: const Size(360, 640), textScale: 1.0),
+        (label: 'Large Phone +1.25x text 412x915', size: const Size(412, 915), textScale: 1.25),
+        (label: 'Phablet 540x960', size: const Size(540, 960), textScale: 1.0),
+        (label: 'Tablet 800x1280', size: const Size(800, 1280), textScale: 1.0),
+      ];
+
+      final todayIso = DateTime.now().toIso8601String().split('T').first;
+      final fakeDb = FakeDatabaseService();
+      await fakeDb.saveSetting('last_seen_app_version', '2.0.2');
+      final container = ProviderContainer(
+        overrides: [databaseProvider.overrideWithValue(fakeDb)],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(settingsProvider.notifier).updateSettings(
+        UserSettings.defaultSettings().copyWith(
+          isFirstTime: false,
+          themeMode: 'light',
+          userName: 'Tester',
+        ),
+      );
+      await container.read(habitsProvider.notifier).replaceAllHabits([
+        Habit(
+          id: 'h_work',
+          name: 'Trabajar',
+          colorValue: 0xFFF59E0B,
+          targetDays: 20,
+          orderIndex: 0,
+          completedDates: {todayIso},
+        ),
+        Habit(
+          id: 'h_gym',
+          name: 'Gym',
+          colorValue: 0xFF52968C,
+          targetDays: 12,
+          orderIndex: 1,
+          activeWeekdays: const [1, 3, 5],
+        ),
+      ]);
+      await container.read(scheduleProvider.notifier).replaceAllBlocks([
+        ScheduleBlock(
+          id: 'b_work',
+          title: 'Mañana',
+          startHour: 8,
+          startMinute: 0,
+          endHour: 15,
+          endMinute: 0,
+          colorValue: 0xFFF59E0B,
+          habitId: 'h_work',
+          daysOfWeek: const [1, 2, 3, 4, 5],
+          hasMonthlyHourTarget: true,
+          monthlyTargetHours: 140,
+          assignedDates: [todayIso],
+          completedDates: [todayIso],
+        ),
+      ]);
+
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      for (final d in devices) {
+        tester.view.physicalSize = d.size;
+        tester.view.devicePixelRatio = 1.0;
+
+        Widget wrap(Widget child) => UncontrolledProviderScope(
+              container: container,
+              child: MaterialApp(
+                builder: (ctx, w) => MediaQuery(
+                  data: MediaQuery.of(ctx).copyWith(
+                    textScaler: TextScaler.linear(d.textScale),
+                  ),
+                  child: w!,
+                ),
+                home: child,
+              ),
+            );
+
+        // HomeScreen (Órbita + 24H)
+        await tester.pumpWidget(wrap(const HomeScreen()));
+        await tester.pump(const Duration(milliseconds: 250));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(tester.takeException(), isNull, reason: 'HomeScreen Órbita overflow on ${d.label}');
+
+        await tester.tap(find.text('24H'));
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(tester.takeException(), isNull, reason: 'HomeScreen 24H overflow on ${d.label}');
+
+        // ShiftCalendarScreen
+        await tester.pumpWidget(wrap(const ShiftCalendarScreen()));
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(tester.takeException(), isNull, reason: 'ShiftCalendarScreen overflow on ${d.label}');
+
+        // SettingsScreen
+        await tester.pumpWidget(wrap(const SettingsScreen()));
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(tester.takeException(), isNull, reason: 'SettingsScreen overflow on ${d.label}');
+      }
+    });
   });
 }

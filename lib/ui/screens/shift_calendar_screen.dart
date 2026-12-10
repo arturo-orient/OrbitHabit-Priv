@@ -1844,30 +1844,38 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.chevron_left_rounded, size: 22),
-                            onPressed: _prevMonth,
-                            visualDensity: VisualDensity.compact,
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.chevron_left_rounded, size: 22),
+                                onPressed: _prevMonth,
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              Text(
+                                '${_monthNames[_selectedMonth.month - 1]} ${_selectedMonth.year}',
+                                style: AppTheme.displayStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: isDark
+                                      ? AppTheme.obsidianTextPrimary
+                                      : AppTheme.boneTextPrimary,
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.chevron_right_rounded, size: 22),
+                                onPressed: _nextMonth,
+                                visualDensity: VisualDensity.compact,
+                              ),
+                            ],
                           ),
-                          Text(
-                            '${_monthNames[_selectedMonth.month - 1]} ${_selectedMonth.year}',
-                            style: AppTheme.displayStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? AppTheme.obsidianTextPrimary
-                                  : AppTheme.boneTextPrimary,
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.chevron_right_rounded, size: 22),
-                            onPressed: _nextMonth,
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       GestureDetector(
                         onTap: _goToCurrentMonth,
                         child: Container(
@@ -2240,22 +2248,28 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(
-                                        '$day',
-                                        style: AppTheme.monoStyle(
-                                          fontSize: 10.5,
-                                          fontWeight: (isToday || isDayCompleted) ? FontWeight.w800 : FontWeight.w600,
-                                          color: isToday
-                                              ? AppTheme.dynamicAccent(isDark)
-                                              : (hasShifts
-                                                  ? (isDayCompleted
-                                                      ? (isDark ? Colors.white : Colors.black87)
+                                      Flexible(
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.centerLeft,
+                                          child: Text(
+                                            '$day',
+                                            style: AppTheme.monoStyle(
+                                              fontSize: 10.5,
+                                              fontWeight: (isToday || isDayCompleted) ? FontWeight.w800 : FontWeight.w600,
+                                              color: isToday
+                                                  ? AppTheme.dynamicAccent(isDark)
+                                                  : (hasShifts
+                                                      ? (isDayCompleted
+                                                          ? (isDark ? Colors.white : Colors.black87)
+                                                          : (isDark
+                                                              ? Colors.white.withValues(alpha: 0.45)
+                                                              : Colors.black.withValues(alpha: 0.45)))
                                                       : (isDark
-                                                          ? Colors.white.withValues(alpha: 0.45)
-                                                          : Colors.black.withValues(alpha: 0.45)))
-                                                  : (isDark
-                                                      ? AppTheme.obsidianTextPrimary
-                                                      : AppTheme.boneTextPrimary)),
+                                                          ? AppTheme.obsidianTextPrimary
+                                                          : AppTheme.boneTextPrimary)),
+                                            ),
+                                          ),
                                         ),
                                       ),
                                       if (dayExtraHours > 0)
@@ -2479,7 +2493,11 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
                                   color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
                                 ),
                               ),
-                              const SizedBox(width: 14),
+                            ],
+                          ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
                               Container(
                                 width: 10,
                                 height: 10,

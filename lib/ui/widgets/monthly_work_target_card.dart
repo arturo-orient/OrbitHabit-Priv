@@ -315,29 +315,37 @@ class _MonthlyWorkTargetCardState extends ConsumerState<MonthlyWorkTargetCard> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.bar_chart_rounded,
-                            size: 13,
-                            color: isDark
-                                ? AppTheme.obsidianTextSecondary
-                                : AppTheme.boneTextSecondary,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            'DESGLOSE DE TURNOS (${breakdown.length})',
-                            style: AppTheme.monoStyle(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w700,
+                      Flexible(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.bar_chart_rounded,
+                              size: 13,
                               color: isDark
                                   ? AppTheme.obsidianTextSecondary
                                   : AppTheme.boneTextSecondary,
-                              letterSpacing: 0.4,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'DESGLOSE DE TURNOS (${breakdown.length})',
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                                style: AppTheme.monoStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: isDark
+                                      ? AppTheme.obsidianTextSecondary
+                                      : AppTheme.boneTextSecondary,
+                                  letterSpacing: 0.4,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 6),
                       Row(
                         children: [
                           Text(
@@ -444,18 +452,23 @@ class _MonthlyWorkTargetCardState extends ConsumerState<MonthlyWorkTargetCard> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  shifts.isNotEmpty && todayShift != null
-                      ? 'HOY · ${todayShift.title.toUpperCase()} (${todayShift.formattedTimeRange})'
-                      : '// TOQUE PARA CONFIGURAR',
-                  style: AppTheme.monoStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w600,
-                    color: isDark
-                        ? AppTheme.obsidianTextMuted
-                        : AppTheme.boneTextMuted,
+                Expanded(
+                  child: Text(
+                    shifts.isNotEmpty && todayShift != null
+                        ? 'HOY · ${todayShift.title.toUpperCase()} (${todayShift.formattedTimeRange})'
+                        : '// TOQUE PARA CONFIGURAR',
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                    style: AppTheme.monoStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w600,
+                      color: isDark
+                          ? AppTheme.obsidianTextMuted
+                          : AppTheme.boneTextMuted,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 if (isCurrentMonthSelected && todayShift != null)
                   GestureDetector(
                     onTap: () {
