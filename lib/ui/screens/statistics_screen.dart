@@ -166,28 +166,33 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                         onTap: () => _changeMonth(-1),
                         isDark: isDark,
                       ),
-                      Column(
-                        children: [
-                          Text(
-                            'PERIODO ANALIZADO',
-                            style: AppTheme.monoStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.1,
-                              color: textMuted,
-                            ),
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            children: [
+                              Text(
+                                'PERIODO ANALIZADO',
+                                style: AppTheme.monoStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.1,
+                                  color: textMuted,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${_monthNameEs(_selectedMonth.month)} ${_selectedMonth.year}',
+                                style: AppTheme.monoStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1.2,
+                                  color: textPrimary,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${_monthNameEs(_selectedMonth.month)} ${_selectedMonth.year}',
-                            style: AppTheme.monoStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.2,
-                              color: textPrimary,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                       _MonthArrowButton(
                         icon: Icons.chevron_right_rounded,
@@ -266,37 +271,40 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                 color: textPrimary,
                               ),
                             ),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _RangePill(
-                                  label: '[ 14 DÍAS ]',
-                                  isSelected: !_showFullMonth,
-                                  accentColor: accent,
-                                  isDark: isDark,
-                                  onTap: () {
-                                    HapticFeedback.selectionClick();
-                                    setState(() {
-                                      _showFullMonth = false;
-                                      _selectedBarIndex = null;
-                                    });
-                                  },
-                                ),
-                                const SizedBox(width: 6),
-                                _RangePill(
-                                  label: '[ MES COMPLETO ]',
-                                  isSelected: _showFullMonth,
-                                  accentColor: accent,
-                                  isDark: isDark,
-                                  onTap: () {
-                                    HapticFeedback.selectionClick();
-                                    setState(() {
-                                      _showFullMonth = true;
-                                      _selectedBarIndex = null;
-                                    });
-                                  },
-                                ),
-                              ],
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _RangePill(
+                                    label: '[ 14 DÍAS ]',
+                                    isSelected: !_showFullMonth,
+                                    accentColor: accent,
+                                    isDark: isDark,
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      setState(() {
+                                        _showFullMonth = false;
+                                        _selectedBarIndex = null;
+                                      });
+                                    },
+                                  ),
+                                  const SizedBox(width: 6),
+                                  _RangePill(
+                                    label: '[ MES COMPLETO ]',
+                                    isSelected: _showFullMonth,
+                                    accentColor: accent,
+                                    isDark: isDark,
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      setState(() {
+                                        _showFullMonth = true;
+                                        _selectedBarIndex = null;
+                                      });
+                                    },
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -499,15 +507,19 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  'HORAS REALES VS. META MENSUAL',
-                                  style: AppTheme.monoStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 1.0,
-                                    color: textPrimary,
+                                Expanded(
+                                  child: Text(
+                                    'HORAS REALES VS. META MENSUAL',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTheme.monoStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 1.0,
+                                      color: textPrimary,
+                                    ),
                                   ),
                                 ),
+                                const SizedBox(width: 8),
                                 Text(
                                   '${workTelemetry.progressPercent}%',
                                   style: AppTheme.monoStyle(
@@ -699,26 +711,49 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              _MiniStat(
-                                label: 'RACHA',
-                                value: '${item.currentStreak}d',
-                                isDark: isDark,
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: _MiniStat(
+                                    label: 'RACHA',
+                                    value: '${item.currentStreak}d',
+                                    isDark: isDark,
+                                  ),
+                                ),
                               ),
-                              _MiniStat(
-                                label: 'RÉCORD',
-                                value: '${item.maxStreak}d',
-                                isDark: isDark,
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: _MiniStat(
+                                    label: 'RÉCORD',
+                                    value: '${item.maxStreak}d',
+                                    isDark: isDark,
+                                  ),
+                                ),
                               ),
-                              _MiniStat(
-                                label: 'MES ACTIVO',
-                                value: '${item.completedInRange} / ${item.expectedInRange}',
-                                isDark: isDark,
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: _MiniStat(
+                                    label: 'MES ACTIVO',
+                                    value: '${item.completedInRange} / ${item.expectedInRange}',
+                                    isDark: isDark,
+                                  ),
+                                ),
                               ),
-                              _MiniStat(
-                                label: 'PROTEGIDOS',
-                                value: '${totalProtected}d',
-                                isDark: isDark,
-                                valueColor: totalProtected > 0 ? const Color(0xFFD97706) : null,
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: _MiniStat(
+                                    label: 'PROTEGIDOS',
+                                    value: '${totalProtected}d',
+                                    isDark: isDark,
+                                    valueColor: totalProtected > 0 ? const Color(0xFFD97706) : null,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -1938,15 +1973,19 @@ class _StatBentoCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: AppTheme.monoStyle(
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.1,
-                  color: isDark ? AppTheme.obsidianTextMuted : AppTheme.boneTextMuted,
+              Expanded(
+                child: Text(
+                  title,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.monoStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.1,
+                    color: isDark ? AppTheme.obsidianTextMuted : AppTheme.boneTextMuted,
+                  ),
                 ),
               ),
+              const SizedBox(width: 6),
               Icon(icon, size: 15, color: accentColor),
             ],
           ),

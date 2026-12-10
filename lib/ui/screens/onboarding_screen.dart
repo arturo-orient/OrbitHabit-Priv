@@ -262,43 +262,46 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     required String description,
     required Widget child,
   }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 28.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          child,
-          const SizedBox(height: 36),
-          Text(
-            technicalTag,
-            style: AppTheme.monoStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: accent,
-              letterSpacing: 1.5,
+    return Center(
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 12.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            child,
+            const SizedBox(height: 28),
+            Text(
+              technicalTag,
+              style: AppTheme.monoStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: accent,
+                letterSpacing: 1.5,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: AppTheme.displayStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
-              color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
+            const SizedBox(height: 8),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: AppTheme.displayStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            description,
-            textAlign: TextAlign.center,
-            style: AppTheme.bodyStyle(
-              fontSize: 13.5,
-              height: 1.5,
-              color: isDark ? AppTheme.obsidianTextSecondary : AppTheme.boneTextSecondary,
+            const SizedBox(height: 14),
+            Text(
+              description,
+              textAlign: TextAlign.center,
+              style: AppTheme.bodyStyle(
+                fontSize: 13.5,
+                height: 1.5,
+                color: isDark ? AppTheme.obsidianTextSecondary : AppTheme.boneTextSecondary,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

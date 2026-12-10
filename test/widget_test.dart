@@ -26,8 +26,10 @@ import 'package:orbithabit/ui/widgets/schedule_block_card.dart';
 import 'package:orbithabit/ui/widgets/guided_tour_overlay.dart';
 import 'package:orbithabit/ui/widgets/release_notes_sheet.dart';
 import 'package:orbithabit/ui/widgets/unified_task_sheet.dart';
+import 'package:orbithabit/ui/widgets/day_details_sheet.dart';
 import 'package:orbithabit/ui/widgets/orbit_tracker.dart';
 import 'package:orbithabit/ui/screens/home_screen.dart';
+import 'package:orbithabit/ui/screens/onboarding_screen.dart';
 import 'package:orbithabit/ui/screens/settings_screen.dart';
 import 'package:orbithabit/ui/screens/shift_calendar_screen.dart';
 import 'package:orbithabit/ui/screens/statistics_screen.dart';
@@ -2536,7 +2538,71 @@ void main() {
         await tester.pumpWidget(wrap(const SettingsScreen()));
         await tester.pump(const Duration(milliseconds: 250));
         expect(tester.takeException(), isNull, reason: 'SettingsScreen overflow on ${d.label}');
+
+        // StatisticsScreen
+        await tester.pumpWidget(wrap(const StatisticsScreen()));
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(tester.takeException(), isNull, reason: 'StatisticsScreen overflow on ${d.label}');
+
+        // OnboardingScreen
+        await tester.pumpWidget(wrap(const OnboardingScreen()));
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(tester.takeException(), isNull, reason: 'OnboardingScreen overflow on ${d.label}');
+
+        // UnifiedTaskSheet
+        await tester.pumpWidget(wrap(const Scaffold(body: UnifiedTaskSheet())));
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(tester.takeException(), isNull, reason: 'UnifiedTaskSheet overflow on ${d.label}');
+
+        // DayDetailsSheet
+        await tester.pumpWidget(wrap(Scaffold(body: DayDetailsSheet(date: DateTime.now()))));
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(tester.takeException(), isNull, reason: 'DayDetailsSheet overflow on ${d.label}');
       }
+    });
+
+    test('Year rollover Dec 2026 -> Jan 2027 isolates monthly hours and preserves cross-year ISO week streaks', () {
+      final habit = Habit(
+        id: 'h_year',
+        name: 'Trabajar',
+        colorValue: 0xFFF59E0B,
+        targetDays: 20,
+        orderIndex: 0,
+        completedDates: {'2026-12-30', '2026-12-31', '2027-01-01'},
+      );
+      final block = ScheduleBlock(
+        id: 'b_year',
+        title: 'Mañana',
+        startHour: 8,
+        startMinute: 0,
+        endHour: 15,
+        endMinute: 0,
+        colorValue: 0xFFF59E0B,
+        habitId: 'h_year',
+        daysOfWeek: const [1, 2, 3, 4, 5],
+        hasMonthlyHourTarget: true,
+        monthlyTargetHours: 140,
+        assignedDates: const ['2026-12-30', '2026-12-31', '2027-01-01'],
+        completedDates: const ['2026-12-30', '2026-12-31', '2027-01-01'],
+        extraHoursByDate: const {'2026-12-31': 2.0, '2027-01-01': 1.5},
+        monthlyExtraHours: const {'2026-12': 2.0, '2027-01': 1.5},
+      );
+
+      final group = WorkShiftGroup(
+        title: 'Trabajar',
+        habitId: habit.id,
+        habit: habit,
+        shifts: [block],
+        monthlyTargetHours: 140,
+      );
+
+      // Dec 2026 (2 shifts * 7h + 2.0h extra = 16.0h) — Jan 2027 is NOT counted in Dec 2026
+      expect(group.getMonthlyWorkedHours(DateTime(2026, 12, 1)), 16.0);
+      expect(block.getExtraHoursForMonth(DateTime(2026, 12, 1)), 2.0);
+      // Jan 2027 is strictly isolated from Dec 2026
+      expect(block.getExtraHoursForMonth(DateTime(2027, 1, 1)), 1.5);
+      // 2026-12-31 (Thu) and 2027-01-01 (Fri) are in the same ISO week (2026-W53)
+      expect(StreakUtils.getCompletionsInWeek(habit, DateTime(2027, 1, 1)), 3);
     });
   });
 }

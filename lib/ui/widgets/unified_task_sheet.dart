@@ -1927,47 +1927,60 @@ class _UnifiedTaskSheetState extends ConsumerState<UnifiedTaskSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                _isEditing ? 'Editar Tarea' : 'Nueva Tarea',
-                style: GoogleFonts.outfit(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: textColor,
-                ),
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: _selectedColor.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: _selectedColor,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          modeBadgeText,
-                          style: GoogleFonts.outfit(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: _selectedColor,
-                          ),
-                        ),
-                      ],
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    _isEditing ? 'Editar Tarea' : 'Nueva Tarea',
+                    style: GoogleFonts.outfit(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: textColor,
                     ),
                   ),
-                ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: _selectedColor.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: _selectedColor,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              modeBadgeText,
+                              style: GoogleFonts.outfit(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: _selectedColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -2152,19 +2165,27 @@ class _UnifiedTaskSheetState extends ConsumerState<UnifiedTaskSheet> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          const Text('📝 ', style: TextStyle(fontSize: 15)),
-                          Text(
-                            'Subtareas (${_subTasks.length})',
-                            style: TextStyle(
-                              color: textColor,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Text('📝 ', style: TextStyle(fontSize: 15)),
+                              Text(
+                                'Subtareas (${_subTasks.length})',
+                                style: TextStyle(
+                                  color: textColor,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
+                      const SizedBox(width: 6),
                       GestureDetector(
                         onTap: () => _showSubTaskDialog(),
                         child: Container(
@@ -2349,12 +2370,15 @@ class _UnifiedTaskSheetState extends ConsumerState<UnifiedTaskSheet> {
                     title: Row(
                       children: [
                         const Text('⏰ ', style: TextStyle(fontSize: 16)),
-                        Text(
-                          'Reloj 24h (Rutina diaria)',
-                          style: TextStyle(
-                            color: textColor,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14.5,
+                        Expanded(
+                          child: Text(
+                            'Reloj 24h (Rutina diaria)',
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: textColor,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14.5,
+                            ),
                           ),
                         ),
                       ],
@@ -2394,12 +2418,15 @@ class _UnifiedTaskSheetState extends ConsumerState<UnifiedTaskSheet> {
                     title: Row(
                       children: [
                         const Text('🪐 ', style: TextStyle(fontSize: 16)),
-                        Text(
-                          'Modo Órbita (Rueda de hábitos)',
-                          style: TextStyle(
-                            color: textColor,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14.5,
+                        Expanded(
+                          child: Text(
+                            'Modo Órbita (Rueda de hábitos)',
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: textColor,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14.5,
+                            ),
                           ),
                         ),
                       ],
@@ -2894,24 +2921,37 @@ class _UnifiedTaskSheetState extends ConsumerState<UnifiedTaskSheet> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Días objetivo al mes:', style: TextStyle(color: textColor?.withOpacity(0.8), fontSize: 14, fontWeight: FontWeight.w600)),
-                          Row(
-                            children: [
-                              IconButton(
-                                icon: Icon(Icons.remove, color: textColor?.withOpacity(0.6)),
-                                onPressed: () {
-                                  if (_targetDays > 1) setState(() => _targetDays--);
-                                },
+                          Expanded(
+                            child: Text(
+                              'Días objetivo al mes:',
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: textColor?.withOpacity(0.8), fontSize: 14, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: Icon(Icons.remove, color: textColor?.withOpacity(0.6)),
+                                    onPressed: () {
+                                      if (_targetDays > 1) setState(() => _targetDays--);
+                                    },
+                                  ),
+                                  Text('$_targetDays días', style: TextStyle(color: textColor, fontSize: 16, fontWeight: FontWeight.bold)),
+                                  IconButton(
+                                    icon: Icon(Icons.add, color: textColor?.withOpacity(0.6)),
+                                    onPressed: () {
+                                      if (_targetDays < 31) setState(() => _targetDays++);
+                                    },
+                                  ),
+                                ],
                               ),
-                              Text('$_targetDays días', style: TextStyle(color: textColor, fontSize: 16, fontWeight: FontWeight.bold)),
-                              IconButton(
-                                icon: Icon(Icons.add, color: textColor?.withOpacity(0.6)),
-                                onPressed: () {
-                                  if (_targetDays < 31) setState(() => _targetDays++);
-                                },
-                              ),
-                            ],
-                          )
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -3180,14 +3220,17 @@ class _UnifiedTaskSheetState extends ConsumerState<UnifiedTaskSheet> {
             borderRadius: BorderRadius.circular(12),
           ),
           alignment: Alignment.center,
-          child: Text(
-            label,
-            style: GoogleFonts.outfit(
-              fontSize: 12.5,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              color: isSelected
-                  ? Colors.white
-                  : Theme.of(context).textTheme.bodyLarge?.color?.withOpacity(0.6),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: GoogleFonts.outfit(
+                fontSize: 12.5,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                color: isSelected
+                    ? Colors.white
+                    : Theme.of(context).textTheme.bodyLarge?.color?.withOpacity(0.6),
+              ),
             ),
           ),
         ),
