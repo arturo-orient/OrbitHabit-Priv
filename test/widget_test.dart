@@ -2262,5 +2262,113 @@ void main() {
 
       expect(find.byType(OrbitTracker), findsOneWidget);
     });
+
+    testWidgets('Persona Gym User: L/X/V schedule, subtasks auto-complete 24H block, and rest days stay clean', (WidgetTester tester) async {
+      final fakeDb = FakeDatabaseService();
+      final container = ProviderContainer(
+        overrides: [databaseProvider.overrideWithValue(fakeDb)],
+      );
+      addTearDown(container.dispose);
+
+      final todayIso = DateTime.now().toIso8601String().split('T').first;
+      final gymHabit = Habit(
+        id: 'habit_gym',
+        name: 'Gym',
+        colorValue: 0xFF8AB8AA,
+        targetDays: 12,
+        orderIndex: 0,
+        activeWeekdays: const [1, 3, 5],
+        frequencyType: 1,
+        targetDaysPerWeek: 3,
+        subTasks: const [
+          SubTask(id: 'st_1', title: 'Calentamiento', orderIndex: 0),
+          SubTask(id: 'st_2', title: 'Fuerza', orderIndex: 1),
+          SubTask(id: 'st_3', title: 'Cardio', orderIndex: 2),
+        ],
+      );
+      final gymBlock = ScheduleBlock(
+        id: 'block_gym',
+        title: 'Gym',
+        startHour: 19,
+        startMinute: 0,
+        endHour: 20,
+        endMinute: 30,
+        colorValue: 0xFF8AB8AA,
+        habitId: 'habit_gym',
+        daysOfWeek: const [1, 3, 5],
+      );
+
+      await container.read(habitsProvider.notifier).replaceAllHabits([gymHabit]);
+      await container.read(scheduleProvider.notifier).replaceAllBlocks([gymBlock]);
+
+      // Completing all 3 subtasks auto-completes parent Gym habit and linked 24H block
+      await container.read(habitsProvider.notifier).toggleSubTask('habit_gym', 'st_1', todayIso);
+      await container.read(habitsProvider.notifier).toggleSubTask('habit_gym', 'st_2', todayIso);
+      await container.read(habitsProvider.notifier).toggleSubTask('habit_gym', 'st_3', todayIso);
+
+      final updatedHabit = container.read(habitsProvider).first;
+      final updatedBlock = container.read(scheduleProvider).first;
+      expect(updatedHabit.completedDates, contains(todayIso));
+      expect(updatedBlock.completedDates, contains(todayIso));
+
+      // Mon/Wed/Fri scheduled, Tue/Sat rest days clean
+      final monday = DateTime(2026, 12, 7);
+      final tuesday = DateTime(2026, 12, 8);
+      final saturday = DateTime(2026, 12, 12);
+      expect(OrbitPainter.isHabitScheduledForDate(updatedHabit, monday, '2026-12-07', [updatedBlock], false), isTrue);
+      expect(OrbitPainter.isHabitScheduledForDate(updatedHabit, tuesday, '2026-12-08', [updatedBlock], false), isFalse);
+      expect(OrbitPainter.isHabitScheduledForDate(updatedHabit, saturday, '2026-12-12', [updatedBlock], false), isFalse);
+    });
+
+    testWidgets('Persona New & Chaotic User: ShiftCalendarScreen shows empty-palette hint and UnifiedTaskSheet blocks ghost tasks', (WidgetTester tester) async {
+      final fakeDb = FakeDatabaseService();
+      final container = ProviderContainer(
+        overrides: [databaseProvider.overrideWithValue(fakeDb)],
+      );
+      addTearDown(container.dispose);
+
+      // 1. New user opening ShiftCalendarScreen with 0 recurring blocks sees helpful hint
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            home: ShiftCalendarScreen(),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Aún no tienes turnos fijos · Toca cualquier día para añadir un horario puntual.'),
+        findsOneWidget,
+      );
+
+      // 2. Chaotic user turning off Modo Órbita while Modo 24H is off gets blocked cleanly
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            home: Scaffold(body: UnifiedTaskSheet()),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+
+      final orbitTile = find.widgetWithText(
+        SwitchListTile,
+        'Crea un anillo en la rueda para trackear días y rachas.',
+      );
+      await tester.ensureVisible(orbitTile);
+      await tester.tap(orbitTile);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('La tarea debe aparecer al menos en el Reloj o en la Órbita.'),
+        findsOneWidget,
+      );
+      expect(container.read(habitsProvider), isEmpty);
+      expect(container.read(scheduleProvider), isEmpty);
+    });
   });
 }

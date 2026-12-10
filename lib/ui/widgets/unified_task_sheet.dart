@@ -1104,6 +1104,23 @@ class _UnifiedTaskSheetState extends ConsumerState<UnifiedTaskSheet> {
       return;
     }
 
+    if (!_showInOrbit && !_hasSchedule && _linkedHabitId == null && _subTasks.isEmpty) {
+      HapticFeedback.vibrate();
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFFE11D48),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          content: const Text(
+            'Activa al menos Modo Órbita o Modo 24H para guardar la tarea.',
+            style: TextStyle(fontWeight: FontWeight.w600, color: Colors.white),
+          ),
+        ),
+      );
+      return;
+    }
+
     final habits = ref.read(habitsProvider);
     final blocks = ref.read(scheduleProvider);
 
@@ -1209,6 +1226,7 @@ class _UnifiedTaskSheetState extends ConsumerState<UnifiedTaskSheet> {
       final duplicateBlock = blocks.cast<ScheduleBlock?>().firstWhere(
             (b) =>
                 b != null &&
+                !b.isOneOffDayBlock &&
                 !ownBlockIds.contains(b.id) &&
                 (editingHabitId == null || b.habitId != editingHabitId) &&
                 b.title.trim().toLowerCase() == title.toLowerCase(),

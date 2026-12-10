@@ -477,7 +477,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
           const SizedBox(height: 18),
 
-          // 3. Selector de Tema (Obsidiana vs Hueso)
+          // 3. Selector de Tema (Obsidiana / Noche Salvia / Hueso)
           Text(
             'Tema Visual Inicial',
             style: AppTheme.displayStyle(
@@ -496,7 +496,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     HapticFeedback.selectionClick();
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
                     decoration: BoxDecoration(
                       color: isDark ? AppTheme.obsidianSurfaceElevated : AppTheme.boneSurface,
                       borderRadius: AppTheme.radiusSm,
@@ -508,32 +508,79 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     child: Row(
                       children: [
                         Container(
-                          width: 14,
-                          height: 14,
+                          width: 12,
+                          height: 12,
                           decoration: const BoxDecoration(
                             color: Color(0xFF09090B),
                             shape: BoxShape.circle,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             'Obsidiana',
+                            overflow: TextOverflow.ellipsis,
                             style: AppTheme.displayStyle(
-                              fontSize: 12.5,
+                              fontSize: 11.5,
                               fontWeight: FontWeight.w700,
                               color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
                             ),
                           ),
                         ),
                         if (_themeMode == 'dark')
-                          Icon(Icons.check_circle_rounded, size: 16, color: accent),
+                          Icon(Icons.check_circle_rounded, size: 14, color: accent),
                       ],
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() => _themeMode = 'nordic');
+                    HapticFeedback.selectionClick();
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+                    decoration: BoxDecoration(
+                      color: isDark ? AppTheme.nordicSurfaceElevated : AppTheme.boneSurface,
+                      borderRadius: AppTheme.radiusSm,
+                      border: Border.all(
+                        color: _themeMode == 'nordic' ? AppTheme.accentNordicSage : (isDark ? AppTheme.obsidianBorder : AppTheme.boneBorder),
+                        width: _themeMode == 'nordic' ? 1.8 : 1.0,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 12,
+                          height: 12,
+                          decoration: const BoxDecoration(
+                            color: AppTheme.accentNordicSage,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Salvia',
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTheme.displayStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
+                            ),
+                          ),
+                        ),
+                        if (_themeMode == 'nordic')
+                          const Icon(Icons.check_circle_rounded, size: 14, color: AppTheme.accentNordicSage),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: GestureDetector(
                   onTap: () {
@@ -541,7 +588,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     HapticFeedback.selectionClick();
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
                     decoration: BoxDecoration(
                       color: !isDark ? AppTheme.boneSurfaceElevated : AppTheme.obsidianSurface,
                       borderRadius: AppTheme.radiusSm,
@@ -553,27 +600,28 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     child: Row(
                       children: [
                         Container(
-                          width: 14,
-                          height: 14,
+                          width: 12,
+                          height: 12,
                           decoration: BoxDecoration(
                             color: const Color(0xFFFFFFFF),
                             shape: BoxShape.circle,
                             border: Border.all(color: Colors.grey.shade400, width: 1.0),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             'Hueso',
+                            overflow: TextOverflow.ellipsis,
                             style: AppTheme.displayStyle(
-                              fontSize: 12.5,
+                              fontSize: 11.5,
                               fontWeight: FontWeight.w700,
                               color: isDark ? AppTheme.obsidianTextPrimary : AppTheme.boneTextPrimary,
                             ),
                           ),
                         ),
                         if (_themeMode == 'light')
-                          Icon(Icons.check_circle_rounded, size: 16, color: accent),
+                          Icon(Icons.check_circle_rounded, size: 14, color: accent),
                       ],
                     ),
                   ),

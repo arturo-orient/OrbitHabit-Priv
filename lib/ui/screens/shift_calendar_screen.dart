@@ -948,6 +948,19 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
                         ),
                       ),
                       const SizedBox(height: 14),
+                      if (startM == endM) ...[
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Text(
+                            'La hora de inicio y fin no pueden ser iguales.',
+                            style: AppTheme.monoStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFFE11D48),
+                            ),
+                          ),
+                        ),
+                      ],
                       Row(
                         children: [
                           Expanded(
@@ -959,7 +972,9 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: ElevatedButton(
-                              onPressed: () {
+                              onPressed: startM == endM
+                                  ? null
+                                  : () {
                                 final rawTitle = titleController.text.trim();
                                 final finalTitle = rawTitle.isEmpty
                                     ? 'Turno Especial'
@@ -1891,7 +1906,9 @@ class _ShiftCalendarScreenState extends ConsumerState<ShiftCalendarScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Toca un día para opciones/horario puntual o elige un pincel para pintar:',
+                        paletteBlocks.isEmpty
+                            ? 'Aún no tienes turnos fijos · Toca cualquier día para añadir un horario puntual.'
+                            : 'Toca un día para opciones/horario puntual o elige un pincel para pintar:',
                         style: AppTheme.bodyStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
